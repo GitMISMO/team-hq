@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261129a';
+var BUILD='20261130a';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -128,14 +128,12 @@ window.__HQ_BUILD=BUILD;
      The email flow files are read at most every 15 minutes (the flows run every 15), or on Check Again (CN-117). */
   css.textContent+=
     '#hh-btn{position:relative}#hh-btn .hh-dot{position:absolute;left:21px;top:6px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 2px var(--navy,#0d314c)}'+
-    '#hh-btn .hh-dot.ok{background:#72C08E}#hh-btn .hh-dot.warn{background:#E0A83C}#hh-btn .hh-dot.bad{background:#F08579}body.railmini #hh-btn .hh-dot{left:24px;top:7px}'+
-    '#hh-bar{position:fixed;top:calc(var(--hq-h,68px) + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:9980;display:flex;align-items:center;gap:12px;max-width:min(760px,calc(100vw - 32px));background:#FBE8E6;color:#7A1913;border:1px solid #A32219;border-radius:8px;padding:9px 10px 9px 14px;font:500 13px/1.4 "IBM Plex Sans",system-ui,sans-serif;box-shadow:0 6px 20px rgba(13,49,76,.16)}'+
-    '#hh-bar[hidden]{display:none}@media (max-width:640px),(max-height:500px) and (max-width:1000px){#hh-bar{left:8px;right:8px;transform:none;max-width:none;flex-wrap:wrap;gap:8px 10px}#hh-bar>span{flex:1 1 100%}#hh-bar .hh-x{margin-left:auto}}#hh-bar .hh-go{flex:none;background:#A32219;color:#fff;border:0;border-radius:5px;padding:6px 11px;font:inherit;font-weight:600;cursor:pointer}#hh-bar .hh-x{flex:none;background:none;border:0;color:inherit;font-size:20px;line-height:1;padding:0 4px;cursor:pointer}'+
+    '#hh-btn .hh-dot:not(.ok):not(.warn):not(.bad){display:none}#hh-btn .hh-dot.ok{background:#72C08E}#hh-btn .hh-dot.warn{background:#E0A83C}#hh-btn .hh-dot.bad{background:#F08579}body.railmini #hh-btn .hh-dot{left:24px;top:7px}'+
     '.hh-in{padding:14px 18px 18px}.hh-sum{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:13.5px}.hh-big{width:12px;height:12px;border-radius:50%;flex:none}'+
     '.hh-big.ok,.hh-row.ok::before{background:var(--good,#0F7B5C)}.hh-big.warn,.hh-row.warn::before{background:#A2701A}.hh-big.bad,.hh-row.bad::before{background:#A32219}.hh-big.off,.hh-row.off::before{background:var(--ink-3,#71777F)}'+
     '.hh-grid{columns:3 230px;column-gap:8px}.hh-row{break-inside:avoid;margin:0 0 8px;position:relative;border:1px solid var(--border,#DFDCD5);border-radius:6px;padding:9px 11px 9px 22px;background:var(--surface,#fff)}'+
     '.hh-row::before{content:"";position:absolute;left:9px;top:14px;width:7px;height:7px;border-radius:50%}.hh-row.bad{border-color:#A32219;background:#FBE8E6}.hh-row.warn{border-color:#A2701A;background:#FBF0DC}'+
-    '.hh-t{font-weight:700;font-size:13px}.hh-l{font-size:12.5px;color:var(--ink-2,#414750);margin-top:2px}.hh-row ul{margin:5px 0 0;padding-left:16px;font-size:12px;color:var(--ink-2,#414750)}'+
+    '.hh-t{font-weight:700;font-size:13px}.hh-k{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-right:6px}.hh-row.bad .hh-k{color:#A32219}.hh-row.warn .hh-k{color:#A2701A}.hh-since{font-size:12px;color:var(--ink-3,#71777F);margin-top:3px}.hh-l{font-size:12.5px;color:var(--ink-2,#414750);margin-top:2px}.hh-row ul{margin:5px 0 0;padding-left:16px;font-size:12px;color:var(--ink-2,#414750)}'+
     '.hh-bars{margin-top:5px;display:flex;flex-direction:column;gap:4px}.hh-bars div{display:grid;grid-template-columns:1fr 46px;gap:8px;align-items:center;font-size:11.5px;color:var(--ink-2,#414750)}'+
     '.hh-bars i{display:block;height:5px;border-radius:3px;background:var(--border,#DFDCD5);overflow:hidden;grid-column:1/-1}.hh-bars i s{display:block;height:100%;background:var(--navy-mid,#14486E)}.hh-bars i s.warn{background:#A2701A}.hh-bars i s.bad{background:#A32219}'+
     '.hh-quiet{color:var(--ink-3,#71777F);font-size:12.5px;margin:6px 0 0;line-height:1.5}.hh-in h4{margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3,#71777F)}'+
@@ -143,7 +141,7 @@ window.__HQ_BUILD=BUILD;
     '.hh-lr .d2{grid-row:1/3;grid-column:3;align-self:start;color:#2b8a3e;font-size:12px;font-weight:600;white-space:nowrap}'+
     '.hh-lr .w{white-space:nowrap;color:var(--ink-3,#71777F)}.hh-lr .m{font-weight:600;word-break:break-word}.hh-lr .d{grid-column:2;color:var(--ink-3,#71777F);font-size:12px}.hh-lr button{grid-row:1/3;grid-column:3;align-self:start}'+
     '.hh-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hh-in button{font:inherit;font-size:13px;border:1px solid var(--border,#c9d6e2);background:transparent;color:inherit;border-radius:6px;padding:5px 10px;cursor:pointer}.hh-in .pri{background:var(--navy,#0d314c);color:#fff;border-color:transparent}';
-  var MIN=60000, last=null, hbtn=null, hdot=null, hbar=null, hov=null, pendSince={}, running=null, logDocs=null;
+  var MIN=60000, last=null, hbtn=null, hdot=null, hov=null, pendSince={}, running=null, logDocs=null;
   var NAMES={tasks:'Tasks', planitems:'Plan Items', plans:'Plans', rocks:'Team Projects', dates:'Key Dates', expenses:'Expenses', profiles:'Board Layouts', people:'People', agenda:'Team Meeting Agenda',
     notes:'Notes', asks:'Asks', nudges:'Nudges', figures:'Figures', blocks:'Time Aside', comments:'Comments', errors:'Error Log', syncs:'Sync Ups', syncitems:'Sync Up Cards', expinbox:'Emailed Receipts', outbox:'Outlook Requests', myitems:'My Items'};
   function nice(n){ n=String(n).replace(/^[^:]*:/,''); return NAMES[n] || n.replace(/-/g,' ').replace(/\b\w/g,function(c){ return c.toUpperCase(); }); }
@@ -182,7 +180,7 @@ window.__HQ_BUILD=BUILD;
     return Promise.all(ids.map(function(id){ return R.readOther('team-hq','mail-'+id).then(function(d){
         if(!d || !d.at) return null; var t=typeof d.at==='number' ? d.at : Date.parse(d.at), a=Math.round((Date.now()-t)/MIN), title='Email Flow – '+first(id);
         if(a>60) return row('mail-'+id, title, 'bad', 'Last read the inbox '+ago(t)+'. It runs every 15 minutes, so the Team HQ Email – '+first(id)+' flow may be off or failing: open it in Power Automate and check its runs.');
-        if(a>30) return row('mail-'+id, title, 'warn', 'Last read the inbox '+ago(t)+' (it runs every 15 minutes).');
+        if(a>30) return row('mail-'+id, title, 'warn', 'Last read the inbox '+ago(t)+' (it runs every 15 minutes). If it passes an hour, open the Team HQ Email – '+first(id)+' flow in Power Automate and check its runs.');
         return row('mail-'+id, title, 'ok', 'Read the inbox '+ago(t)+'.'); }, function(){ return null; }); }))
       .then(function(L){ L=L.filter(Boolean); if(L.length || !mailRows) mailRows=L; return mailRows; }); }
   function chkOutlook(){ var C=window.__cal && window.__cal.CAL, P=S().people||[]; if(!C || !C.by || !Object.keys(C.by).length) return row('cal','Outlook Calendar Flows','off','Calendars haven’t loaded yet.');
@@ -201,11 +199,16 @@ window.__HQ_BUILD=BUILD;
     if(!L.length) return row('err','Errors on This Page','ok','None since this page was opened.');
     var n=L.reduce(function(a,e){ return a+e.n; },0);
     return row('err','Errors on This Page','warn', n+' error'+(n>1?'s':'')+' since this page was opened. Usually harmless; they’re in the Team Error Log below.', L.slice(-4).reverse().map(function(e){ return when(e.last)+': '+e.msg.slice(0,110); })); }
+  /* CN-120 (Nov 30, 2026): when each Problem or Warning started, kept on this computer so it survives a refresh */
+  var SINCE_K='hq:health-since', since={}; try{ since=JSON.parse(localStorage.getItem(SINCE_K)||'{}')||{}; }catch(e){ since={}; }
+  function stamp(rows){ var now=Date.now(), keep={};
+    rows.forEach(function(r){ if(r.level!=='bad' && r.level!=='warn') return; var k=r.key+'|'+r.level; keep[k]=since[k]||now; r.since=keep[k]; });
+    since=keep; try{ localStorage.setItem(SINCE_K, JSON.stringify(since)); }catch(e){} }
   function worst(rows){ return rows.some(function(r){ return r.level==='bad'; }) ? 'bad' : rows.some(function(r){ return r.level==='warn'; }) ? 'warn' : 'ok'; }
   function run(force){ if(running) return running;
     running=chkEmail(force).catch(function(){ return []; }).then(function(mail){ var out=[chkSaving(), chkStorage()].concat(mail);
       try{ out.push(chkOutlook()); }catch(e){} try{ var a=chkActions(); if(a) out.push(a); }catch(e){} out.push(chkErrors());
-      last={at:Date.now(), rows:out}; running=null; paint(); return last; }, function(){ running=null; });
+      stamp(out); last={at:Date.now(), rows:out}; running=null; paint(); return last; }, function(){ running=null; });
     return running; }
   function placeBtn(){ var box=document.querySelector('.hq.rail .mast-right'); if(!box) return false;
     if(!hbtn){ hbtn=h('button','theme-btn'); hbtn.type='button'; hbtn.id='hh-btn'; hbtn.title='System Health';
@@ -213,23 +216,19 @@ window.__HQ_BUILD=BUILD;
       hbtn.addEventListener('click', openHealth); hdot=hbtn.querySelector('.hh-dot'); }
     var before=document.getElementById('help-btn') || document.getElementById('theme-btn');
     if(hbtn.parentNode!==box || (before && hbtn.nextSibling!==before)) box.insertBefore(hbtn, before||box.firstChild); return true; }
-  function paint(){ placeBtn(); if(!last) return; var w=worst(last.rows);
-    if(hdot) hdot.className='hh-dot '+w; if(hbtn) hbtn.setAttribute('aria-label','System Health: '+(w==='bad'?'needs attention':w==='warn'?'a warning':'all working'));
-    var bad=last.rows.filter(function(r){ return r.level==='bad'; }), sig=bad.map(function(r){ return r.key+':'+r.line; }).join('|'), gone='';
-    try{ gone=sessionStorage.getItem('hq:health-dismissed')||''; }catch(e){}
-    if(!hbar){ hbar=h('div'); hbar.id='hh-bar'; hbar.setAttribute('role','alert'); hbar.hidden=true; document.body.appendChild(hbar); }
-    /* offline, every check looks broken: the small Offline note is the only notice then (Nov 23, 2026) */
-    var offNow=!navigator.onLine || !!(window.__hqRelay && window.__hqRelay.status && window.__hqRelay.status.offline);
-    if(!bad.length || sig===gone || offNow) hbar.hidden=true;
-    else { hbar.innerHTML='<span><b>'+esc(bad[0].title)+':</b> '+esc(bad[0].line)+(bad.length>1?' (and '+(bad.length-1)+' more)':'')+'</span><button type="button" class="hh-go">Details</button><button type="button" class="hh-x" aria-label="Hide until something else changes">&times;</button>';
-      hbar.querySelector('.hh-go').onclick=openHealth; hbar.querySelector('.hh-x').onclick=function(){ try{ sessionStorage.setItem('hq:health-dismissed', sig); }catch(e){} hbar.hidden=true; }; hbar.hidden=false; }
+  /* CN-120 (Nov 30, 2026): no bar or pop-up across anyone's screen about background problems (Jonna already hears of
+     them, and they alarm staff). They are Problem and Warning lines here only, and the coloured dot on System
+     Health in the left menu shows only for Jonna; everyone else sees the plain button. */
+  function paint(){ placeBtn(); if(!last) return; var w=worst(last.rows), adm=ADMINS.indexOf(S().me)>=0;
+    if(hdot) hdot.className='hh-dot'+(adm ? ' '+w : '');
+    if(hbtn) hbtn.setAttribute('aria-label', adm ? 'System Health: '+(w==='bad'?'needs attention':w==='warn'?'a warning':'all working') : 'System Health');
     if(hov && hov.isConnected) drawHealth(); }
   function loadLog(){ var R=window.__hqRelay; if(!R || !R.readOther) return Promise.resolve([]);
     return R.readOther('team-hq','errors').then(function(d){ var o=(d&&d.docs)||{};
       logDocs=Object.keys(o).map(function(id){ var x=Object.assign({}, o[id]); x.id=id; return x; }).sort(function(a,b){ return (b.last||0)-(a.last||0); }); return logDocs; }, function(){ return logDocs||[]; }); }
   function delLog(ids){ var d=door(); if(!d) return Promise.resolve(); return Promise.all(ids.map(function(id){ return Promise.resolve().then(function(){ return d.doc(id).delete(); }).catch(function(){}); })); }
   function report(){ if(!last) return ''; return ['Team HQ System Health, '+new Date(last.at).toLocaleString('en-US')+', version '+BUILD,'']
-      .concat(last.rows.map(function(r){ return (r.level==='ok'?'OK':r.level==='warn'?'WARNING':r.level==='bad'?'PROBLEM':'NOT CHECKED')+' | '+r.title+': '+r.line+(r.list.length?'\n   - '+r.list.join('\n   - '):''); }))
+      .concat(last.rows.map(function(r){ return (r.level==='ok'?'OK':r.level==='warn'?'WARNING':r.level==='bad'?'PROBLEM':'NOT CHECKED')+' | '+r.title+': '+r.line+(r.since?' (since '+when(r.since)+')':'')+(r.list.length?'\n   - '+r.list.join('\n   - '):''); }))
       .concat(['','Team Error Log (last 7 days):']).concat((logDocs||[]).filter(function(x){ return (x.last||0)>Date.now()-7*864e5; }).map(function(x){ return '  '+new Date(x.last).toLocaleString('en-US')+' '+first(x.who)+' | '+x.page+' | '+x.kind+' x'+x.n+' | '+x.msg; })).join('\n'); }
   /* Recently Deleted: every delete is kept for 30 days by the Team HQ Recently Deleted job in the private data
      repository, which reads each save's history (so nothing has to remember to keep a copy). Restore puts it back. */
@@ -252,7 +251,7 @@ window.__HQ_BUILD=BUILD;
       function(){ box.textContent=''; box.appendChild(h('p','hh-quiet','The list of deleted items isn’t there yet. It fills in within the hour.')).style.cssText='padding:8px 10px;margin:0'; }); }
   function drawHealth(){ if(!hov || !last) return; var body=hov.querySelector('.hh-in'), w=worst(last.rows), adm=ADMINS.indexOf(S().me)>=0;
     body.innerHTML='<div class="hh-sum"><i class="hh-big '+w+'"></i><span><b>'+(w==='bad'?'Something Needs Attention':w==='warn'?'Working, With a Warning':'Everything Is Working')+'</b>. Checked '+when(last.at)+'; it checks again every 5 minutes while Team HQ is open.</span></div>'
-      +'<div class="hh-grid">'+last.rows.map(function(r){ return '<div class="hh-row '+r.level+'"><div class="hh-t">'+esc(r.title)+'</div><div class="hh-l">'+esc(r.line)+'</div>'+(r.list.length?'<ul>'+r.list.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'')+r.extra+'</div>'; }).join('')+'</div>'
+      +'<div class="hh-grid">'+last.rows.map(function(r){ return '<div class="hh-row '+r.level+'"><div class="hh-t">'+(r.level==='bad'?'<span class="hh-k">Problem</span>':r.level==='warn'?'<span class="hh-k">Warning</span>':'')+esc(r.title)+'</div><div class="hh-l">'+esc(r.line)+'</div>'+(r.since?'<div class="hh-since">Since '+esc(when(r.since))+'</div>':'')+(r.list.length?'<ul>'+r.list.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>':'')+r.extra+'</div>'; }).join('')+'</div>'
       +'<p class="hh-quiet">Not watched from here (their work never shows in Team HQ’s data until it lands, so a stop can’t be seen): the Team HQ Expense Inbox flow for receipts emailed to expense@. Power Automate emails a flow’s owner when it keeps failing.</p>'
       +'<h4>Recently Deleted (Last 30 Days)</h4><div class="hh-log hh-del"><p class="hh-quiet" style="padding:8px 10px;margin:0">Loading…</p></div>'
       +'<h4>Team Error Log (Last 7 Days)</h4><div class="hh-log"><p class="hh-quiet" style="padding:8px 10px;margin:0">Loading…</p></div>'
@@ -12911,7 +12910,7 @@ const NEW=[
 <h4>Rules</h4>
 <p>On a Team Project, <b>Rules</b> adds a "when this, then that": <b>marked Done</b> → tell someone; <b>due in a few days and not started</b> → nudge the person doing it; <b>past due</b> → nudge the accountable person. Reminders land on My Tasks and in the bell, once each. Rules run whenever someone has Team HQ open.</p>`},
  {after:'trouble', id:'health', t:'System Health', d:'Whether saving, storage and the email and calendar flows are working.', h:`
-<p><b>System Health</b> at the foot of the left menu checks every 5 minutes (the email flows every 15): <b>Saving</b>, <b>Storage</b> (how full the biggest files are), the <b>Email</b> flows, the <b>Outlook calendar</b> flows, the <b>Do It in Outlook</b> flow, and <b>errors on this page</b>. Its dot is green, amber or red, and a red bar appears across the top if something stops. If the shared save key uses up GitHub’s hourly limit, <b>Saving</b> says it is paused: your changes stay on this computer and save by themselves a few minutes later, and nothing is lost. The <b>Team Error Log</b> lists errors from anyone's screen in the last 7 days; <b>Copy Report</b> copies everything to send to whoever is fixing it.</p>
+<p><b>System Health</b> at the foot of the left menu checks every 5 minutes (the email flows every 15): <b>Saving</b>, <b>Storage</b> (how full the biggest files are), the <b>Email</b> flows, the <b>Outlook calendar</b> flows, the <b>Do It in Outlook</b> flow, and <b>errors on this page</b>. Anything wrong shows here as a <b>Problem</b> or <b>Warning</b> line with what’s wrong, since when, and what fixes it; nothing pops up across the screen. For Jonna, its dot is green, amber or red. If saving has to wait a few minutes, <b>Saving</b> says it is paused: your changes stay on this computer and save by themselves a few minutes later, and nothing is lost. The <b>Team Error Log</b> lists errors from anyone's screen in the last 7 days; <b>Copy Report</b> copies everything to send to whoever is fixing it.</p>
 <p><b>Recent Changes</b> lists who changed what on the team’s tasks, Team Projects, key dates, plans and agenda in the last 7 days, with Open to go to the item. Each of those items also shows its own <b>History</b> at the foot of its panel (the last 90 days). Changes appear within the hour of being saved. Expenses, Sync Ups and notes are never included.</p>
 `},
  {after:'expenses', id:'events', t:'Industry Events', d:'The conferences, trade shows and dinners MISMO goes to: who’s going, speaking, panels, promotion, tasks, graphics and contacts.', h:`
