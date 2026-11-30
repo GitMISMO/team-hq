@@ -2,7 +2,8 @@
 # What it checks is in tools/check.mjs: the newest saved version parses and says which version it is,
 # no keys or tokens, the Test Copy still holds back saves, the live page and its file match,
 # every source file parses, the source builds the newest version exactly, and the change log is here.
-# Then tools/back.test.mjs checks the browser's Back button in headless Chrome on made-up records (CN-033).
+# Then tools/back.test.mjs checks the browser's Back button in headless Chrome on made-up records (CN-033),
+# and tools/ratelimit.test.mjs checks the read timings and that a save hitting GitHub's hourly limit is kept and saved after (CN-117).
 # A failed check emails whoever made the change (GitHub's own notice).
 name: Team HQ Checks
 on:
@@ -35,3 +36,5 @@ jobs:
           node tools/back.test.mjs
       - name: MyMISMO's team area is gone from Team HQ (tools/mymismo.test.mjs, CN-062)
         run: node tools/mymismo.test.mjs
+      - name: GitHub's hourly limit (tools/ratelimit.test.mjs, CN-117)
+        run: node tools/ratelimit.test.mjs

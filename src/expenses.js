@@ -1304,18 +1304,20 @@ async function routeToContractor(id, d, c){
 async function tick(force){
   if(ibusy || !me() || !S.db) return; if(!force && Date.now()-lastRead<60e3) return;
   ibusy=true;
+  let did=false;
   try{ const all=await readAll(); if(!all) return; docs=all; lastRead=Date.now();
     const sa=seesAll(); if(sa){ try{ await loadRoster(); }catch(e){} }
     for(const [id, d] of Object.entries(docs)){
       if(!d || d.done || d.skip) continue;
       const who=d.assignSo ? null : whoFrom(d.from, d.fromName, d);
       const busyElse=d.claim && Date.now()-(d.claim.at||0)<120e3 && d.claim.by!==me();
-      if(!who){ const c=sa ? contractorFor(d) : null; if(c && !busyElse){ try{ await routeToContractor(id, d, c); }catch(e){ console.warn('expense inbox (contractor)', e); } } continue; }
+      if(!who){ const c=sa ? contractorFor(d) : null; if(c && !busyElse){ try{ await routeToContractor(id, d, c); did=true; }catch(e){ console.warn('expense inbox (contractor)', e); } } continue; }
       if(who!==me() && !sa) continue;
       if(busyElse) continue;
-      try{ await importOne(id, d, who); }catch(e){ console.warn('expense inbox', e); }
+      try{ await importOne(id, d, who); did=true; }catch(e){ console.warn('expense inbox', e); }
     }
-    const again=await readAll(); if(again) docs=again;
+    /* read it again only when something here changed it (CN-117: every read counts against GitHub's hourly limit) */
+    if(did){ const again=await readAll(); if(again) docs=again; }
   } finally { ibusy=false; if(S.tab==='expenses' && !root.hidden) draw(); }
 }
 /* Jonna and Vanessa: an emailed receipt from someone Team HQ can't match waits here for them to pick whose it is */

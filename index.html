@@ -60,10 +60,15 @@
    other. Saves made within a moment of each other go out together.
 
    Seeing other people's changes: the relay has no push, so files are re-read
-   every 30 seconds while the page is in use (the busy ones), every 3 minutes for
-   the rest, every 2 minutes after ten idle minutes, and not at all while the tab
-   is hidden. The relay asks GitHub "has it changed?", which costs nothing when
-   it hasn't.
+   every 2 minutes while the page is in use (the busy ones), every 3 minutes after
+   ten idle minutes, every 15 minutes for the rest, and not at all while the tab
+   is hidden; one catch-up read when it shows again (CN-117, Nov 29, 2026: every
+   app shares the relay's 5,000 GitHub calls an hour).
+
+   GitHub's hourly limit (CN-117): an answer of 429, RATE_LIMITED or "rate limit
+   exceeded" pauses every relay read and save from this page for 5 minutes, or
+   until the reset time the answer gives. A save made meanwhile stays on the page
+   (and in this browser) and goes out when the pause ends; it is never taken back.
 
    Sign-in is the shared resources.mismo.org sign-in (/assets/session.js).
    ========================================================================== */
@@ -76,7 +81,8 @@
   var PRIVATE = 'team-hq-private';
   var PORTAL = 'sponsorship';
   var TOOL = 'Team HQ';
-  var POLL_MS = 30000, IDLE_POLL_MS = 120000, IDLE_AFTER = 10 * 60000, COOL_POLL_MS = 180000;
+  var POLL_MS = 120000, IDLE_POLL_MS = 180000, IDLE_AFTER = 10 * 60000, COOL_POLL_MS = 15 * 60000;
+  var LIMIT_MS = 5 * 60000, LIMIT_MAX = 65 * 60000;   /* CN-117: the pause after GitHub's hourly limit */
   var HOT = { tasks: 1, nudges: 1, notes: 1, agenda: 1, planitems: 1, people: 1, blocks: 1, syncs: 1, syncitems: 1 };
   /* Sync Ups spaces: the relay hands each person only the spaces they are in. Until the relay
      says so (scope "members"), nothing is read into the page and nothing is saved. */
@@ -132,10 +138,46 @@
     return { proj: PROJECT, file: coll }; }
 
   /* ---------- talking to the relay ---------- */
-  var status = { offline: false, lastError: '' };
+  var status = { offline: false, lastError: '', limitUntil: 0 };
+  /* ---------- GitHub's hourly limit (CN-117, Nov 29, 2026) ----------
+     Every app's reads and saves share the relay's one GitHub account and its 5,000
+     calls an hour. When the relay says the hour is used up, this page asks for
+     nothing for 5 minutes (or until the reset time it gives), then carries on. The
+     relay's ask route has its own, separate limit and is left out. */
+  var limitUntil = 0;
+  function rateLimited(st, b) {
+    if (st === 429) return true;
+    if (b && (b.error === 'RATE_LIMITED' || b.code === 'RATE_LIMITED')) return true;
+    var t = ''; try { t = JSON.stringify(b || {}); } catch (x) {}
+    return /rate limit exceeded|exceeded a secondary rate limit/i.test(t);
+  }
+  /* the reset time the answer gives, as a time; 0 when it gives none */
+  function resetAt(b, r) {
+    var at = function (v) {
+      if (v === undefined || v === null || v === '') return 0;
+      if (typeof v === 'number' || /^\d+(\.\d+)?$/.test(String(v))) { var n = Number(v);
+        return n > 1e12 ? n : n > 1e9 ? n * 1000 : now() + n * 1000; }   /* ms, seconds since 1970, or seconds from now */
+      var d = Date.parse(v); return isNaN(d) ? 0 : d;
+    };
+    var h = function (k) { try { return r && r.headers && r.headers.get(k); } catch (x) { return null; } };
+    b = b || {};
+    return at(b.resetAt) || at(b.reset) || at(b.retryAt) || (b.retryAfter !== undefined ? now() + Number(b.retryAfter) * 1000 : 0) ||
+      at(h('x-ratelimit-reset')) || (h('retry-after') ? at(h('retry-after')) : 0);
+  }
+  function noteLimit(until) {
+    var t = now(), u = t + LIMIT_MS;
+    if (until > u) u = Math.min(until, t + LIMIT_MAX);
+    if (u > limitUntil) limitUntil = u;
+    status.limitUntil = limitUntil;
+  }
+  function limited() { return now() < limitUntil; }
+  function isLimitErr(e) { return !!e && (e.code === 'RATE_LIMITED' || e.status === 429 || rateLimited(0, e.body)); }
+  function limitErr() { var e = err('RATE_LIMITED', 'GitHub’s hourly limit has been reached', 429); e.until = limitUntil; return e; }
   function call(proj, path, method, body, signal) {
     var rs = RS(), tok = rs && rs.token();
     if (!tok) return Promise.reject(err('SIGNED_OUT', 'Not signed in', 401));
+    var counts = path !== '/ask';
+    if (counts && limited()) return Promise.reject(limitErr());
     var headers = { 'Authorization': 'Bearer ' + tok };
     if (body) headers['Content-Type'] = 'application/json';
     return fetch(RELAY_URL + '/' + proj + path, {
@@ -146,6 +188,7 @@
         if (r.ok) return b;
         var e = err((b && b.error) || ('HTTP_' + r.status), b && b.message, r.status); e.body = b;
         if (r.status === 401 && rs) { needSignIn(); }
+        if (counts && rateLimited(r.status, b)) { noteLimit(resetAt(b, r)); e.limit = true; e.until = limitUntil; }
         throw e;
       });
     }, function () { status.offline = true; throw err('OFFLINE', 'Could not reach the relay', 0); });
@@ -199,6 +242,7 @@
   }
   function load(f) {
     if (f.loading) return f.loading;
+    f.triedAt = now();
     f.loading = net('GET', f).then(function (b) {
       if (f.proj === PROJECT && SYNC[f.name]) {
         syncShared = !!(b && b.scope === 'members');
@@ -386,7 +430,11 @@
         notify(f, true);
         schedule(f, FLUSH_MS);
       };
-      if (!f.loaded) ensure(f).then(go, function (e) { rej(e); });
+      /* a file not read yet while GitHub's hourly limit is reached: the save waits for the pause to end (CN-117) */
+      var first = function () { ensure(f).then(go, function (e) {
+        if (isLimitErr(e)) { problem(limitErr()); setTimeout(first, Math.max(limitUntil - now(), 0) + 2000 + Math.random() * 20000); }
+        else rej(e); }); };
+      if (!f.loaded) first();
       else go();
     });
   }
@@ -406,6 +454,7 @@
   function flush(f) {
     if (f.flushing || !f.pending.length) return;
     if (!(RS() && RS().token())) { f.waitingSignIn = true; needSignIn(); return; }
+    if (limited()) { holdForLimit(f); return; }
     f.flushing = true;
     var batch = f.pending.slice(), tries = 0;
     var attempt = function () {
@@ -438,6 +487,7 @@
          taken back. Anything GitHub or the connection refuses - a busy hour, GitHub having
          trouble, a key or repository that needs fixing - keeps the change, on this computer
          too, and tries again: quickly at first, then every few minutes. */
+      if (isLimitErr(e)) { if (!limited()) noteLimit(0); holdForLimit(f); return; }
       var keep = e && (e.code === 'OFFLINE' || e.status === 401 || e.status === 409 || e.code === 'CONFLICT' || e.code === 'SIGNED_OUT' ||
         e.code === 'GITHUB' || e.code === 'TOKEN' || e.code === 'CONFIG_UNAVAILABLE' ||
         (e.status >= 500 && e.code !== 'REJECTED' && e.code !== 'TOO_BIG') || e.status === 429);
@@ -460,6 +510,14 @@
       f.flushing = false;
       if (f.pending.length && !f.waitingSignIn && !f.retryTimer) schedule(f, FLUSH_MS);
     });
+  }
+  /* GitHub's hourly limit: keep the change (here and in this browser) and send it when the pause ends,
+     each tab at a slightly different moment so they don't all go at once (CN-117) */
+  function holdForLimit(f) {
+    keepAll();
+    problem(limitErr());
+    if (f.retryTimer) return;
+    f.retryTimer = setTimeout(function () { f.retryTimer = null; schedule(f, 0); }, Math.max(limitUntil - now(), 0) + 2000 + Math.random() * 20000);
   }
   function anyPending() { return Object.keys(F).some(function (k) { return F[k].pending.length; }); }
   window.addEventListener('beforeunload', function (e) {
@@ -545,15 +603,18 @@
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
     document.addEventListener(ev, function () { lastActive = now(); }, { capture: true, passive: true });
   });
+  /* force: the one catch-up read when the tab shows again (or Check Again); a file read in the last
+     minute is left alone, so flicking between tabs doesn't re-read everything (CN-117) */
   function poll(force) {
     if (!ready || !(RS() && RS().token())) return;
-    if (!force && document.visibilityState === 'hidden') return;
+    if (document.visibilityState === 'hidden' || limited()) return;
     var idle = now() - lastActive > IDLE_AFTER;
     Object.keys(F).forEach(function (k) {
       var f = F[k];
-      if (!f.loaded || f.flushing || f.pending.length || f.loading || f.denied || !hasListener(f)) return;
+      if (f.flushing || f.pending.length || f.loading || f.denied || !hasListener(f)) return;
       var gap = (f.proj === PROJECT && HOT[f.name]) ? (idle ? IDLE_POLL_MS : POLL_MS) : COOL_POLL_MS;
-      if (!force && now() - (f.polledAt || f.loadedAt) < gap) return;
+      var lastRead = Math.max(f.polledAt || 0, f.loadedAt || 0, f.loaded ? 0 : (f.triedAt || 0));
+      if (now() - lastRead < (force ? 60000 : gap)) return;
       f.polledAt = now();
       load(f).catch(function () {});
     });
@@ -864,6 +925,12 @@
     try { console.warn('Team HQ save problem', e && e.code, e && e.status, e && e.body); } catch (x) {}
     if (lost) { toast('A change didn’t save (' + whyOf(e) + '). It has been taken back.', 'bad'); return; }
     var first = !troubled; troubled = true;
+    /* GitHub's hourly limit: a quiet line, not a red warning; nothing is lost (CN-117) */
+    if (isLimitErr(e)) {
+      var at = new Date(Math.max(limitUntil, now() + 60000)).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      toast('Saved on this computer. It will save shortly (by about ' + at + '); the shared save key is waiting out GitHub’s hourly limit.');
+      return;
+    }
     if (e && (e.status === 401 || e.code === 'SIGNED_OUT')) { toast('Sign in again to finish saving — nothing is lost.', 'bad'); return; }
     /* no signal: the small Offline note (guard.js) already says changes are kept, so no second, red warning (Nov 23, 2026) */
     if (e && e.code === 'OFFLINE') { try { window.__hqOffPaint && window.__hqOffPaint(); } catch (x) {} return; }
@@ -891,6 +958,8 @@
     syncMode: function () { return syncShared === true ? 'shared' : 'waiting'; },
     myEmail: function () { return myId(); },
     canPrivate: function () { var rs = RS(); return !!(rs && rs.role(PRIVATE)); }, poll: function () { poll(true); }, pending: anyPending, status: status,
+    /* GitHub's hourly limit (CN-117): true while every relay read and save is paused; until() is when it ends */
+    limited: limited, limitUntil: function () { return limitUntil; },
     /* read one file of another tool the person has access to (Meeting Trackers' schedule);
        resolves the file's content, or rejects (e.g. 403 when they have no access to it) */
     /* how the Sponsorship Portal's prospect list is reaching Team HQ: the same file the
@@ -904,7 +973,7 @@
       var t = new TextDecoder('utf-8').decode(bytes); return t ? JSON.parse(t) : null; }); },
     readOther: function (proj, name) { return call(proj, '/data/' + encodeURIComponent(name), 'GET').then(function (b) { return (b && b.data) || null; }); },
     why: function () { return status.lastWhy || WHY[status.lastError] || status.lastError || ''; },
-    config: { RELAY_URL: RELAY_URL, PROJECT: PROJECT, PRIVATE: PRIVATE, POLL_MS: POLL_MS } };
+    config: { RELAY_URL: RELAY_URL, PROJECT: PROJECT, PRIVATE: PRIVATE, POLL_MS: POLL_MS, COOL_POLL_MS: COOL_POLL_MS } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookSession); else hookSession();
 })();
@@ -15300,10 +15369,13 @@ const CAL = { by:{}, at:0, busy:false, tried:false };
 function calOn(){ return !!(window.__hqRelay && window.__hqRelay.readOther); }
 function calLoad(force){
   if(!calOn() || CAL.busy) return;
-  if(!force && CAL.at && Date.now()-CAL.at < 10*60000) return;
+  /* the calendar flows run hourly: read every 15 minutes at most (CN-117) */
+  const lastTry=Math.max(CAL.at||0, CAL.tryAt||0);
+  if(!force && lastTry && Date.now()-lastTry < 15*60000) return;
+  if(window.__hqRelay.limited && window.__hqRelay.limited()) return;
   /* the team list isn't in yet: wait for it, rather than saving an empty calendar for ten minutes (November 5, 2026) */
   if(!(S.people||[]).length){ setTimeout(()=>calLoad(true), 2000); return; }
-  CAL.busy=true;
+  CAL.busy=true; CAL.tryAt=Date.now();
   const proj=(window.__hqRelay.config && window.__hqRelay.config.PROJECT) || 'team-hq';
   Promise.all(S.people.map(p=> window.__hqRelay.readOther(proj, 'cal-'+p.id)
       .then(d=>[p.id, d], ()=>[p.id, undefined])))
@@ -15316,7 +15388,8 @@ function calLoad(force){
       /* a read that failed (not an empty calendar) keeps what was there before, and is never shown as not connected */
         list.forEach(([id,d])=>{ if(d===undefined){ if(CAL.by && CAL.by[id]) by[id]=CAL.by[id]; return; } if(d && Array.isArray(d.ev) && d.ev.length) by[id]=d.ev.map(calEv).filter(Boolean); });
         const failed=list.length>0 && list.every(([id,d])=>d===undefined);
-      CAL.by=by; CAL.busy=false; if(failed || !Object.keys(by).length){ setTimeout(()=>calLoad(true), 15000); return; } CAL.at=Date.now(); CAL.tried=true;
+      /* nothing came back: try again soon, three times at most, then at the usual 15 minutes (CN-117) */
+      CAL.by=by; CAL.busy=false; if(failed || !Object.keys(by).length){ CAL.retry=(CAL.retry||0)+1; if(CAL.retry<=3) setTimeout(()=>calLoad(true), 15000*CAL.retry); return; } CAL.retry=0; CAL.at=Date.now(); CAL.tried=true;
       if(S.tab==='today') render('today');
     }, ()=>{ CAL.busy=false; CAL.tried=true; });
 }
@@ -15446,7 +15519,9 @@ function obReconcile(pid, done){
 function obReadDone(){
   if(!calOn()) return;
   const proj=(window.__hqRelay.config && window.__hqRelay.config.PROJECT) || 'team-hq';
-  S.people.forEach(p=> window.__hqRelay.readOther(proj, 'outlook-done-'+p.id)
+  /* only the people with blocks still waiting for their Outlook flow; nothing waiting, nothing read (CN-117) */
+  const waiting=obCompute();
+  S.people.filter(p=>waiting[p.id] && waiting[p.id].length).forEach(p=> window.__hqRelay.readOther(proj, 'outlook-done-'+p.id)
     .then(d=>{ if(d && Array.isArray(d.done) && d.done.length) obReconcile(p.id, d.done); }, ()=>{}));
 }
 function obStart(){

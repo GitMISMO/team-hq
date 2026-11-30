@@ -72,7 +72,7 @@ function loadMail(force){
     /* shared mailboxes the flow reads: [{a:'info@mismo.org', ok:true, msgs:[…]}] */
     MAIL.shared=(d && Array.isArray(d.boxes) ? d.boxes : []).filter(b=>b && b.a).map(b=>{ const a=canon(b.a);
       return {a, ok:b.ok!==false, items:(Array.isArray(b.msgs)?b.msgs:[]).map(norm).filter(m=>!NOISE.test(m.subject)).map(m=>Object.assign(m, {box:a, id:a+'|'+m.id})).sort((x,y)=>y.at-x.at)}; }); MAIL.state=d ? 'ok' : 'none'; MAIL.at=Date.now(); MAIL.sent=d && Date.parse(d.at||'') || 0; try{ if(ACT.on) settle(); }catch(e){} return MAIL;
-  }).catch(()=>{ MAIL.state='none'; MAIL.at=Date.now(); return MAIL; });
+  }).catch(e=>{ /* GitHub's hourly limit (CN-117): keep showing the mail already here */ MAIL.state=(e && (e.code==='RATE_LIMITED' || e.status===429) && MAIL.data) ? 'ok' : 'none'; MAIL.at=Date.now(); return MAIL; });
   return MAIL.p;
 }
 /* ---------- your settings, kept straight across tabs and devices ----------
@@ -83,7 +83,8 @@ function loadMail(force){
    - a save sends only what this page changed, on top of the latest saved copy;
    - each setting carries the time it was last changed, so an older copy (a tab or phone still running an
      earlier version of Team HQ) can't put back something you've since changed — the newer one is restored;
-   - an open Team HQ picks up changes made elsewhere every minute and whenever you come back to it. */
+   - an open Team HQ picks up changes made elsewhere every 15 minutes and when you come back to the tab
+     (once a minute at most; it was every minute and on every click back into the window until CN-117, Nov 29, 2026). */
 (function(){
   if(window.__mineMerge) return;
   const cl=v=>v==null?v:JSON.parse(JSON.stringify(v)); const J=v=>JSON.stringify(v===undefined?null:v);
@@ -133,10 +134,11 @@ function loadMail(force){
     S.db.doc=function(p){ const r=odoc(p); if(p!==path || !r || typeof r.set!=='function') return r; if(!oset) oset=r.set.bind(r); return Object.assign(Object.create(Object.getPrototypeOf(r)), r, {set:obj=>guardedSet(obj)}); };
     { const r0=odoc(path); oset=r0.set.bind(r0); }
     window.__mineSync=sync;
+    let synced=Date.now(); const due=ms=>{ if(document.hidden || Date.now()-synced<ms) return; synced=Date.now(); sync(); };
     sync();
-    setInterval(()=>{ if(!document.hidden) sync(); }, 60e3);
-    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) sync(); });
-    window.addEventListener('focus', ()=>sync()); }
+    setInterval(()=>due(15*60e3-5e3), 60e3);
+    document.addEventListener('visibilitychange', ()=>due(60e3));
+    window.addEventListener('focus', ()=>due(60e3)); }
   const wait=()=>{ if(S.ready && S.db && S.uid) start(); else setTimeout(wait, 300); }; wait();
 })();
 const ago=ms=>{ const m=Math.round((Date.now()-ms)/60e3); if(m<1) return 'just now'; if(m<60) return m+'m ago'; const hh=Math.round(m/60); if(hh<24) return hh+'h ago'; const d=Math.round(hh/24); return d===1?'yesterday':d+'d ago'; };
@@ -515,6 +517,8 @@ function wantData(k, go, maxAge){ const d=SD[sdKey(k,go)]; if(d && Date.now()-d.
 let pumpWait=null, lastAct=0, actWait=null;
 ['pointermove','pointerdown','wheel','keydown','touchstart','scroll'].forEach(ev=>window.addEventListener(ev, ()=>{ lastAct=Date.now(); }, {passive:true, capture:true}));
 function pump(){
+  /* a hidden tab reads nothing; coming back to it starts the queue again (CN-117) */
+  if(document.hidden) return;
   /* while the opening screen is up nobody is clicking, so read the systems your tiles have no numbers for yet */
   /* a tile with no numbers at all (one you just added) is read as soon as you pause; refreshes wait for a longer quiet moment */
   const miss=SQ.some(q=>q.miss), quiet=miss ? 1200 : 4000;
@@ -685,7 +689,7 @@ function loadDone(){ const R=window.__hqRelay; if(!R || !R.readOther || !S.me ||
       settle(); if(!was){ wantFolders(false); fireActs(); } }
     return ACT; }).catch(()=>{ ACT.busy=false; ACT.at=Date.now(); return ACT; }); }
 let actT=null;
-function kick(){ clearTimeout(actT); const waiting=acts().some(z=>!z.fin && !z.err); actT=setTimeout(()=>{ if(!document.hidden) loadDone().then(()=>kick()); else kick(); }, waiting ? 40e3 : 4*60e3); }
+function kick(){ clearTimeout(actT); const waiting=acts().some(z=>!z.fin && !z.err); actT=setTimeout(()=>{ if(!document.hidden) loadDone().then(()=>kick()); else kick(); }, waiting ? 2*60e3 : 4*60e3); }   /* CN-117: busy file, 2 minutes at the least */
 const waitingCount=()=>acts().filter(z=>!z.fin && !z.err).length;
 /* the File Into… picker */
 function pickFolder(m){

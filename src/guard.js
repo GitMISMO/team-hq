@@ -110,7 +110,8 @@ window.__HQ_BUILD=BUILD;
   /* ---------- System Health (like Summit HQ's, November 7, 2026) ----------
      Team HQ leans on things nobody sees: the save relay, and the Power Automate flows that fill
      calendars and email and carry out Outlook actions. This watches what the page can see, every
-     5 minutes while Team HQ is open, and the Team Error Log gathers errors from everyone's screen. */
+     5 minutes while Team HQ is open, and the Team Error Log gathers errors from everyone's screen.
+     The email flow files are read at most every 15 minutes (the flows run every 15), or on Check Again (CN-117). */
   css.textContent+=
     '#hh-btn{position:relative}#hh-btn .hh-dot{position:absolute;left:21px;top:6px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35);box-shadow:0 0 0 2px var(--navy,#0d314c)}'+
     '#hh-btn .hh-dot.ok{background:#72C08E}#hh-btn .hh-dot.warn{background:#E0A83C}#hh-btn .hh-dot.bad{background:#F08579}body.railmini #hh-btn .hh-dot{left:24px;top:7px}'+
@@ -143,6 +144,9 @@ window.__HQ_BUILD=BUILD;
     Object.keys(F).forEach(function(k){ var p=(F[k].pending||[]).length; if(p){ n+=p; if(!pendSince[k]) pendSince[k]=now; oldest=Math.max(oldest, now-pendSince[k]); } else delete pendSince[k]; });
     var age=Math.round(oldest/MIN), refused=order.map(function(k){ return seen[k]; }).filter(function(e){ return e.kind==='Save refused'; });
     if(refused.length) return row('save','Saving','bad', refused.length+' save'+(refused.length>1?'s were':' was')+' refused since this page was opened. Make the change again; if it keeps happening, tell Perry.', refused.slice(-3).map(function(e){ return when(e.last)+': '+e.msg; }));
+    /* GitHub's hourly limit (CN-117): a pause, not a failure; changes wait here and save when it ends */
+    if(R.limited && R.limited()){ var lu=new Date(R.limitUntil()).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+      return row('save','Saving','warn','Paused until about '+lu+': the shared save key has used up GitHub’s hourly limit. '+(n ? n+' change'+(n>1?'s are':' is')+' kept on this computer and will save then.' : 'Nothing is waiting to save.')); }
     if(n && age>=5) return row('save','Saving','bad', n+' change'+(n>1?'s have':' has')+' been waiting '+age+' minutes to save. Keep this tab open; if it doesn’t clear, the save relay may be down (tell Perry).');
     if(st.offline) return row('save','Saving','warn','Can’t reach the save relay right now. Changes wait here, on this computer too, and save when it’s back.');
     if(n && st.lastError) return row('save','Saving','warn', n+' change'+(n>1?'s are':' is')+' being tried again'+(R.why && R.why() ? ' ('+R.why()+')' : '')+'.');
@@ -156,14 +160,17 @@ window.__HQ_BUILD=BUILD;
     var line=!w ? 'Nothing loaded yet.' : lvl==='bad' ? nice(w.name)+' is '+w.pct+'% full. Tell Perry before it reaches 100%: saves to it would stop.'
       : lvl==='warn' ? nice(w.name)+' is '+w.pct+'% full. Plenty for now; the new database removes this limit.' : 'Every shared file has room. The fullest is '+w.pct+'% full.';
     return row('store','Storage',lvl,line,[],bars); }
-  function chkEmail(){ var R=window.__hqRelay, me=S().me; if(!R || !R.readOther || !me) return Promise.resolve([]);
+  var mailRows=null, mailAt=0;
+  function chkEmail(force){ var R=window.__hqRelay, me=S().me; if(!R || !R.readOther || !me) return Promise.resolve([]);
+    if(mailRows && ((!force && Date.now()-mailAt<15*MIN-5000) || (R.limited && R.limited()))) return Promise.resolve(mailRows);
+    mailAt=Date.now();
     var ids=[me].concat(ADMINS.indexOf(me)>=0 ? ['jonna','vanessa'] : []).filter(function(x,i,a){ return a.indexOf(x)===i; });
     return Promise.all(ids.map(function(id){ return R.readOther('team-hq','mail-'+id).then(function(d){
         if(!d || !d.at) return null; var t=typeof d.at==='number' ? d.at : Date.parse(d.at), a=Math.round((Date.now()-t)/MIN), title='Email Flow – '+first(id);
         if(a>60) return row('mail-'+id, title, 'bad', 'Last read the inbox '+ago(t)+'. It runs every 15 minutes, so the Team HQ Email – '+first(id)+' flow may be off or failing: open it in Power Automate and check its runs.');
         if(a>30) return row('mail-'+id, title, 'warn', 'Last read the inbox '+ago(t)+' (it runs every 15 minutes).');
         return row('mail-'+id, title, 'ok', 'Read the inbox '+ago(t)+'.'); }, function(){ return null; }); }))
-      .then(function(L){ return L.filter(Boolean); }); }
+      .then(function(L){ L=L.filter(Boolean); if(L.length || !mailRows) mailRows=L; return mailRows; }); }
   function chkOutlook(){ var C=window.__cal && window.__cal.CAL, P=S().people||[]; if(!C || !C.by || !Object.keys(C.by).length) return row('cal','Outlook Calendar Flows','off','Calendars haven’t loaded yet.');
     var t0=new Date(); t0.setHours(0,0,0,0); var stale=[];
     P.forEach(function(p){ var L=C.by[p.id]; if(!Array.isArray(L)) return; if(!L.some(function(e){ return (e.s||0)>=t0.getTime(); })) stale.push(p.name); });
@@ -181,8 +188,8 @@ window.__HQ_BUILD=BUILD;
     var n=L.reduce(function(a,e){ return a+e.n; },0);
     return row('err','Errors on This Page','warn', n+' error'+(n>1?'s':'')+' since this page was opened. Usually harmless; they’re in the Team Error Log below.', L.slice(-4).reverse().map(function(e){ return when(e.last)+': '+e.msg.slice(0,110); })); }
   function worst(rows){ return rows.some(function(r){ return r.level==='bad'; }) ? 'bad' : rows.some(function(r){ return r.level==='warn'; }) ? 'warn' : 'ok'; }
-  function run(){ if(running) return running;
-    running=chkEmail().catch(function(){ return []; }).then(function(mail){ var out=[chkSaving(), chkStorage()].concat(mail);
+  function run(force){ if(running) return running;
+    running=chkEmail(force).catch(function(){ return []; }).then(function(mail){ var out=[chkSaving(), chkStorage()].concat(mail);
       try{ out.push(chkOutlook()); }catch(e){} try{ var a=chkActions(); if(a) out.push(a); }catch(e){} out.push(chkErrors());
       last={at:Date.now(), rows:out}; running=null; paint(); return last; }, function(){ running=null; });
     return running; }
@@ -236,7 +243,7 @@ window.__HQ_BUILD=BUILD;
       +'<h4>Recently Deleted (Last 30 Days)</h4><div class="hh-log hh-del"><p class="hh-quiet" style="padding:8px 10px;margin:0">Loading…</p></div>'
       +'<h4>Team Error Log (Last 7 Days)</h4><div class="hh-log"><p class="hh-quiet" style="padding:8px 10px;margin:0">Loading…</p></div>'
       +'<div class="hh-acts"><button type="button" class="pri" data-hh="again">Check Again</button><button type="button" data-hh="copy">Copy Report</button>'+(adm?'<button type="button" data-hh="clear">Clear the Log</button>':'')+'</div>';
-    body.querySelector('[data-hh="again"]').onclick=function(e){ e.target.disabled=true; e.target.textContent='Checking…'; run(); };
+    body.querySelector('[data-hh="again"]').onclick=function(e){ e.target.disabled=true; e.target.textContent='Checking…'; run(true); };
     body.querySelector('[data-hh="copy"]').onclick=function(e){ loadLog().then(function(){ return navigator.clipboard.writeText(report()); }).then(function(){ e.target.textContent='Copied'; }, function(){ e.target.textContent='Couldn’t Copy'; }); };
     var cb=body.querySelector('[data-hh="clear"]'); if(cb) cb.onclick=function(){ cb.disabled=true; delLog((logDocs||[]).map(function(x){ return x.id; })).then(function(){ logDocs=[]; paintLog(); cb.disabled=false; }); };
     function paintLog(){ var box=body.querySelector('.hh-log:not(.hh-del)'); box.textContent=''; var L=(logDocs||[]).filter(function(x){ return (x.last||0)>Date.now()-7*864e5; });

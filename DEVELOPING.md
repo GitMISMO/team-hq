@@ -95,7 +95,7 @@ goes live:
 - `CHANGELOG.md` is here.
 
 `tools/back.test.mjs` (also in Team HQ Checks) is the first browser test on made-up records that runs on GitHub:
-the browser's Back button (see below). `tools/mymismo.test.mjs` (also in Team HQ Checks, CN-062) opens the newest version the same way with MyMISMO's staff routes answering 200 with made-up reports and trivia, and checks Team HQ leaves them alone: it never calls them, there is no MyMISMO menu item, My Dashboard and On Your Plate say nothing about attendee reports, an old `?page=reports` link opens My Dashboard, and the MyMISMO tile is still in + Add a Tile: `node tools/mymismo.test.mjs` after the same `npm i`. Run Check in the Test Copy is the browser check on every page and tile.
+the browser's Back button (see below). `tools/mymismo.test.mjs` (also in Team HQ Checks, CN-062) opens the newest version the same way with MyMISMO's staff routes answering 200 with made-up reports and trivia, and checks Team HQ leaves them alone: it never calls them, there is no MyMISMO menu item, My Dashboard and On Your Plate say nothing about attendee reports, an old `?page=reports` link opens My Dashboard, and the MyMISMO tile is still in + Add a Tile: `node tools/mymismo.test.mjs` after the same `npm i`. Run Check in the Test Copy is the browser check on every page and tile. `tools/ratelimit.test.mjs` (also in Team HQ Checks, CN-117) opens the newest version the same way with a pretend clock and checks the read timings, that a hidden tab reads nothing and catches up once, and that a save answered with a forced 429 is kept, nothing is asked of the relay for 5 minutes, and the save goes out by itself after: `node tools/ratelimit.test.mjs` after the same `npm i`.
 
 ## The Browser's Back Button (CN-033, Nov 25, 2026)
 
@@ -149,6 +149,24 @@ real page and delete the test page.
 ## Saving and Data
 
 - Every save goes through the save relay and is one commit to `team-hq-data`, so everything has history.
+- **GitHub's hourly limit (CN-014, CN-117, Nov 29, 2026).** Every app's reads and saves, and every GitHub job with a MISMOGH key,
+  share the relay's one GitHub account and its 5,000 calls an hour (on Nov 23, 2026 it ran out and every app's saves failed).
+  So Team HQ reads as little as it can. The door in `index.html` re-reads a file only while something on the page is
+  listening to it: the busy ones (`HOT`) every 2 minutes (`POLL_MS`), every 3 after ten idle minutes (`IDLE_POLL_MS`), the
+  rest every 15 (`COOL_POLL_MS`). Nothing is read while the tab is hidden; showing it again makes one catch-up read of
+  anything not read in the last minute. Other timed reads: your settings (`profiles`, `hqx.js`) every 15 minutes and on
+  coming back to the tab (once a minute at most); your mail every 5 minutes; Outlook actions (`act-done-<you>`) every 4,
+  or 2 while one is waiting; calendars (`cal-<person>`) every 15; `outlook-done-<person>` every 3, only for people with
+  blocks waiting for their flow; System Health's email flow check every 15; the expense@ inbox every 2 (read a second time
+  only when this page changed it); other systems' tile pages at most every 20 minutes per tile, never from a hidden tab.
+  A relay answer of 429, `RATE_LIMITED`, or a message with "rate limit exceeded" (the ask route, which has its own limit,
+  aside) pauses every read and save from the page for 5 minutes, or until the reset time it gives (`resetAt`, `reset`,
+  `retryAfter`, or the `Retry-After` / `x-ratelimit-reset` headers; 65 minutes at most). A save during the pause stays
+  pending, on this computer too (`hq.unsaved`), with a quiet note that it will save shortly, and goes out when the pause
+  ends (each tab up to 20 seconds apart); it is never taken back. System Health shows Saving as paused (amber).
+  `__hqRelay.limited()` and `limitUntil()` tell other parts. **Don't add a timer that reads through the relay more often
+  than this, or one that runs in a hidden tab.** Team HQ's own GitHub jobs (`team-hq-data`'s health, history and trash)
+  use GitHub's own job key, not a MISMOGH key.
 - Saves merge into the newest copy instead of overwriting a teammate's change. Settings are never saved before
   the saved copy has been read, and newer settings win. The calendar waits for the team list instead of saving an
   empty calendar.
