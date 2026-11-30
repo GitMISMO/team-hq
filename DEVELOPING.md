@@ -246,6 +246,17 @@ to a specific place in an app, through the sign-in. When Perry's change arrives 
 places inside it (a trip, Add by Hand, the policy card, and on the desktop the Archive) should open there after
 sign-in, on the phone app and the desktop alike. Until then nothing changes here.
 
+The relay side (saving the sign-in menu's bookmarks with each person's account on `/auth/prefs`) is in the Relay
+Request 12 bundle, going to IT after Thursday, Dec 3, 2026 (CN-121).
+
+## Asking Perry for Relay or AWS Work (CN-121, Nov 30, 2026)
+
+Perry keeps one relay request pending at a time: Relay Request 12, one bundle in GitMISMO/initiative-hub
+`_dev/aws/index.mjs`. Never start a new numbered relay request. When Team HQ needs something from the save relay or
+MISMO's AWS account, add a row to the Connections Map's Requests for Perry table, and Perry adds it to the pending
+bundle. Team HQ's Requests for Perry (Connected Systems, `systemsmap` / `requests` in team-hq-data) mirrors that
+table: everything that was in Relay Request 12 or 13 shows as in the bundle, and the one open row is Relay Request 12.
+
 ## What Team HQ Connects To
 
 The MISMO Connections Map (Jonna's Claude Doc) is the source of truth for every hand-off. Team HQ's part:
