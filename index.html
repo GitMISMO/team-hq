@@ -923,20 +923,24 @@
     status.lastWhy = whyOf(e);
     status.lastDetail = e && e.body ? JSON.stringify(e.body) : '';
     try { console.warn('Team HQ save problem', e && e.code, e && e.status, e && e.body); } catch (x) {}
-    if (lost) { toast('A change didn’t save (' + whyOf(e) + '). It has been taken back.', 'bad'); return; }
+    /* CN-120 (Nov 30, 2026): these lines are about the person's own change, so they stay, but calm and in
+       plain words: never GitHub, the save relay, the save key or any job. The full reason (status.lastWhy)
+       is on System Health's Saving line, where Jonna looks. */
+    if (lost) { toast(e && e.code === 'NO_ACCESS' ? 'You don’t have access to change that, so it was put back.'
+      : 'That change couldn’t be saved, so it was put back. Try it again in a moment.', 'bad'); return; }
     var first = !troubled; troubled = true;
     /* GitHub's hourly limit: a quiet line, not a red warning; nothing is lost (CN-117) */
     if (isLimitErr(e)) {
       var at = new Date(Math.max(limitUntil, now() + 60000)).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-      toast('Saved on this computer. It will save shortly (by about ' + at + '); the shared save key is waiting out GitHub’s hourly limit.');
+      toast('Saved on this computer. It will save shortly, by about ' + at + '.');
       return;
     }
-    if (e && (e.status === 401 || e.code === 'SIGNED_OUT')) { toast('Sign in again to finish saving — nothing is lost.', 'bad'); return; }
+    if (e && (e.status === 401 || e.code === 'SIGNED_OUT')) { toast('Sign in again to finish saving. Nothing is lost.'); return; }
     /* no signal: the small Offline note (guard.js) already says changes are kept, so no second, red warning (Nov 23, 2026) */
     if (e && e.code === 'OFFLINE') { try { window.__hqOffPaint && window.__hqOffPaint(); } catch (x) {} return; }
-    /* say it once in full; after that, a short reminder so it is not a wall of red every few seconds */
-    toast(first ? 'Not saved yet. ' + whyOf(e) + '. Your changes are kept on this computer and Team HQ keeps trying.'
-                : 'Still not saved — ' + whyOf(e) + '. Your changes are kept.', 'bad');
+    /* say it once; after that, a short reminder, never a wall of red every few seconds */
+    toast(first ? 'Not saved yet. Your change is kept on this computer and will save by itself.'
+                : 'Still saving. Your changes are kept.');
   }
   function saved() { if (troubled && !anyPending()) { troubled = false; toast('All changes saved.'); } }
 

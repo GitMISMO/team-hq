@@ -95,7 +95,7 @@ goes live:
 - `CHANGELOG.md` is here.
 
 `tools/back.test.mjs` (also in Team HQ Checks) is the first browser test on made-up records that runs on GitHub:
-the browser's Back button (see below). `tools/mymismo.test.mjs` (also in Team HQ Checks, CN-062) opens the newest version the same way with MyMISMO's staff routes answering 200 with made-up reports and trivia, and checks Team HQ leaves them alone: it never calls them, there is no MyMISMO menu item, My Dashboard and On Your Plate say nothing about attendee reports, an old `?page=reports` link opens My Dashboard, and the MyMISMO tile is still in + Add a Tile: `node tools/mymismo.test.mjs` after the same `npm i`. Run Check in the Test Copy is the browser check on every page and tile. `tools/ratelimit.test.mjs` (also in Team HQ Checks, CN-117) opens the newest version the same way with a pretend clock and checks the read timings, that a hidden tab reads nothing and catches up once, and that a save answered with a forced 429 is kept, nothing is asked of the relay for 5 minutes, and the save goes out by itself after: `node tools/ratelimit.test.mjs` after the same `npm i`.
+the browser's Back button (see below). `tools/mymismo.test.mjs` (also in Team HQ Checks, CN-062) opens the newest version the same way with MyMISMO's staff routes answering 200 with made-up reports and trivia, and checks Team HQ leaves them alone: it never calls them, there is no MyMISMO menu item, My Dashboard and On Your Plate say nothing about attendee reports, an old `?page=reports` link opens My Dashboard, and the MyMISMO tile is still in + Add a Tile: `node tools/mymismo.test.mjs` after the same `npm i`. Run Check in the Test Copy is the browser check on every page and tile. `tools/ratelimit.test.mjs` (also in Team HQ Checks, CN-117) opens the newest version the same way with a pretend clock and checks the read timings, that a hidden tab reads nothing and catches up once, and that a save answered with a forced 429 is kept, nothing is asked of the relay for 5 minutes, and the save goes out by itself after: `node tools/ratelimit.test.mjs` after the same `npm i`. `tools/health.test.mjs` (also in Team HQ Checks, CN-120) opens the newest version the same way, as Kelly and as Jonna, with their email flow last run 3 hours ago, and checks nothing about it pops up, System Health lists it as a Problem with since when and what fixes it, and the System Health dot shows only for Jonna: `node tools/health.test.mjs` after the same `npm i`.
 
 ## The Browser's Back Button (CN-033, Nov 25, 2026)
 
@@ -311,7 +311,19 @@ The MISMO Connections Map (Jonna's Claude Doc) is the source of truth for every 
 
 System Health (top bar) watches what Team HQ can see every 5 minutes while it is open: saving
 through the relay, storage, the Outlook calendar and email flows, the Outlook actions flow, the expense@ flow and
-the team error log, which gathers errors from everyone's screen. Its dot turns yellow or red.
+the team error log, which gathers errors from everyone's screen. Its dot turns yellow or red, for Jonna only.
+
+- **No pop-ups about background problems (CN-120, Nov 30, 2026).** Nothing appears across anyone's screen (no bar, toast,
+  banner or alert) about something they didn't just do: a flow off, failing or late; a feed or another system's file not
+  read; a GitHub job; the relay or GitHub's hourly limit; storage nearly full; a check that runs on its own. Those go on
+  System Health only, as a Problem (`bad`) or Warning (`warn`) row in `src/guard.js` that says what's wrong and what fixes
+  it; `stamp()` adds since when (kept on the computer in `hq:health-since`). The red `#hh-bar` that used to show the worst
+  problem on every screen was removed. The coloured dot on the System Health button in the left menu shows only for
+  `ADMINS` (Jonna); others see the plain button and can still open the page (Recently Deleted). Messages about the
+  person's own action stay (their save is waiting or was put back, a file too big, offline), calm and never naming GitHub,
+  the save relay, a key, a flow, a job or a feed: see `problem()` in `index.html`; the full reason goes to
+  `status.lastWhy`, which System Health's Saving line shows. Jonna hears of failed GitHub jobs and Power Automate runs from
+  the Failure Watcher. **Don't add a pop-up for a background problem; add a System Health row.**
 
 - **Daily Health Check:** `team-hq-data/.github/workflows/health.yml` runs every weekday morning, even when nobody
   has Team HQ open: the email and calendar flows, saving, and errors in the last day. When something is wrong it
