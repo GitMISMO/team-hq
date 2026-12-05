@@ -254,6 +254,15 @@ button.cs-rrr:hover{box-shadow:var(--shadow)}button.cs-rrr:focus-visible{outline
 .cs-rrdw p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}.cs-rrdw ol{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
 .cs-rrdw .dl{margin-top:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cs-rrdw .dl small{color:var(--ink-3);font-size:12px}
 @media (max-width:760px){ .cs-rrs{grid-template-columns:repeat(3,minmax(0,1fr))} .cs-rrdw{width:100vw} }
+/* long lists, Dec 5, 2026 */
+.cs-more{display:flex;align-items:center;gap:12px;margin-top:4px}.cs-more span{font-size:12.5px;color:var(--ink-3)}
+.cs-fday{font-size:12px;font-weight:700;color:var(--ink-2);margin:10px 0 0;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.cs-flist{gap:0}.cs-flist h3{margin-bottom:4px}
+.cs-frow{border-bottom:1px solid var(--border)}.cs-frow .sm{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:72px minmax(120px,1.1fr) auto minmax(0,2fr);gap:12px;align-items:center;padding:9px 6px;font-size:13.5px}
+.cs-frow .sm:hover{background:var(--surface-2,rgba(0,0,0,.02))}.cs-frow .sm:focus-visible{outline:2px solid var(--sky,#74bfeb);outline-offset:-2px}.cs-frow .bd{display:none}.cs-frow.open .bd{display:block}
+.cs-frow .tm{color:var(--ink-3);font-variant-numeric:tabular-nums;font-size:12.5px}.cs-frow .sy{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-frow .jb{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-frow.open .sm{background:var(--surface-2,rgba(0,0,0,.02))}.cs-frow .bd{padding:4px 6px 12px 90px;font-size:13.5px}.cs-frow .bd p{margin:6px 0 0;line-height:1.5}.cs-frow .bd .when{color:var(--ink-3);font-size:12px}
+@media (max-width:760px){ .cs-frow .sm{grid-template-columns:60px minmax(0,1fr) auto} .cs-frow .jb{grid-column:2/-1} .cs-frow .bd{padding-left:6px} }
 /* Change Notices, Dec 5, 2026 */
 .cs-n2s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;align-items:stretch}
 .cs-n2s .fr{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,280px);gap:10px}
@@ -895,14 +904,24 @@ function noticeBand(d){
       const jj=jon.filter(hit).filter(x=>!S.sys || sysOf(x)===S.sys);
       if(jj.length){ const g=h('section','cs-n2g you'); g.appendChild(h('h3',null,'Needs You')); jj.forEach(x=>g.appendChild(card(x))); body.appendChild(g); }
       const g=h('section','cs-n2g'); g.appendChild(h('h3',null, S.sys ? 'In Progress for '+S.sys : 'In Progress')); const srt=list.slice().sort((a,c)=>(cnDay(a.posted)||0)-(cnDay(c.posted)||0)||String(a.n).localeCompare(String(c.n)));
-      srt.forEach(x=>g.appendChild(card(x))); if(!srt.length) g.appendChild(h('p','none', S.q||S.sys ? 'No notice in progress matches.' : 'Nothing in progress: every system is caught up.')); body.appendChild(g);
+      more(g, srt, (x,bx)=>bx.appendChild(card(x)), 12, 'in progress'); if(!srt.length) g.appendChild(h('p','none', S.q||S.sys ? 'No notice in progress matches.' : 'Nothing in progress: every system is caught up.')); body.appendChild(g);
     } else {
-      const g=h('section','cs-n2g'+(S.view==='jonna'?' you':'')); g.appendChild(h('h3',null, S.view==='jonna' ? 'Needs You' : 'Done')); list.forEach(x=>g.appendChild(card(x)));
+      const g=h('section','cs-n2g'+(S.view==='jonna'?' you':'')); g.appendChild(h('h3',null, S.view==='jonna' ? 'Needs You' : 'Done')); more(g, list, (x,bx)=>bx.appendChild(card(x)), 12, S.view==='jonna' ? 'for you' : 'done');
       if(!list.length) g.appendChild(h('p','none', S.view==='jonna' ? 'Nothing needs you.' : 'Nothing matches.')); body.appendChild(g); }
   }
   paint();
   b.appendChild(h('p','cs-foot','The notices live in GitHub (GitMISMO/mismo-connections, CHANGE-NOTICES.md), where every system’s Claude can reach them, and come in with each refresh. Finished ones leave this page '+CN_KEEP_DAYS+' days after they’re done'+(cleared?' ('+cleared+' so far)':'')+'; GitHub keeps them all.'));
   return b; }
+/* Long lists (Jonna, Dec 5, 2026: "failures and the other pages are going to get long"): a list shows a set number at a
+   time and a "Show more" button adds the next set, so no page becomes an endless scroll; Find and the filters narrow it. */
+function more(box, items, render, per, label){ per=per||12; let n=0; const btnRow=h('div','cs-more');
+  const step=()=>{ items.slice(n, n+per).forEach(x=>render(x, box)); n=Math.min(items.length, n+per); btnRow.textContent='';
+    if(n<items.length){ const left=items.length-n; const b=btn('cs-btn','Show '+Math.min(per,left)+' more', step); btnRow.appendChild(b); btnRow.appendChild(h('span',null, left+' more '+(label||'')+' · '+items.length+' in all')); box.appendChild(btnRow); }
+    else if(btnRow.parentNode) btnRow.remove(); };
+  step(); }
+/* when a dated item happened, in words that group it */
+function dayGroup(t){ if(!t) return 'Earlier'; const d=new Date(t), now=new Date(); const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(); const n=Math.round((day(now)-day(d))/864e5);
+  return n<=0 ? 'Today' : n===1 ? 'Yesterday' : n<7 ? 'Earlier This Week' : n<31 ? 'Earlier This Month' : 'Older'; }
 /* Relay Requests (CN-181, Dec 5, 2026): every request sent to MBA IT for the save relay, kept on record in team-hq-data
    data/relay-requests/ (history.json and one Word document each; the Monday relay report keeps them current). Newest
    first, 10 a page; each opens beside the list with its intro, steps, what it enables and reaches, the code and the
@@ -975,7 +994,7 @@ function failBand(d){ const b=band('Failures','When a Job Fails','Every 30 minut
   st.appendChild(h('p',null, L.length ? L.length+(L.length===1?' failure':' failures')+' in the log' : 'Nothing has failed')); sm.appendChild(st);
   const lk=h('div','cs-lks'); const tiles=[];
   const show=k=>{ const on=k && b._f!==k ? k : null; b._f=on; tiles.forEach(t=>{ t.classList.toggle('on', t.dataset.k===on); t.setAttribute('aria-pressed', String(t.dataset.k===on)); });
-    [...b.querySelectorAll('.cs-fr')].forEach(r=>{ r.hidden = !!on && r.dataset.k!==on; }); [...b.querySelectorAll('.cs-cng')].forEach(g=>{ g.hidden = !g.querySelector('.cs-fr:not([hidden])'); }); };
+    [...b.querySelectorAll('.cs-fr')].forEach(r=>{ r.hidden = !!on && r.dataset.k!==on; }); [...b.querySelectorAll('.cs-cng:not(.cs-flist)')].forEach(g=>{ g.hidden = !g.querySelector('.cs-fr:not([hidden])'); }); if(b._paintRest) b._paintRest(on==='__jonna' ? '__none' : on); };
   big.classList.add('cs-cnall'); big.title='Show every failure'; big.tabIndex=0; big.setAttribute('role','button'); big.addEventListener('click', ()=>show(null)); big.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(null); } });
   const used=F_OUT.filter(o=>o[1]==='__jonna' || L.some(x=>fKey(x)===o[1]));
   used.forEach(o=>{ const n=L.filter(x=>fKey(x)===o[1]).length; const r=btn('l'+(o[1]==='__jonna' && n ? ' you' : ''), null, ()=>show(o[1])); r.dataset.k=o[1]; r.title='Show just these'; r.setAttribute('aria-pressed','false'); r.appendChild(h('b',null,String(n))); r.appendChild(h('span',null,o[2])); tiles.push(r); lk.appendChild(r); });
@@ -989,7 +1008,18 @@ function failBand(d){ const b=band('Failures','When a Job Fails','Every 30 minut
     if(k==='__jonna' && (x.forJonna || safeUrl(x.link))){ const p=h('p','cs-fyou'); p.appendChild(h('b',null,'What you need to do: ')); if(x.forJonna) p.append(String(x.forJonna)+' '); if(safeUrl(x.link)) p.appendChild(extLink(x.link, 'Open it')); r.appendChild(p); }
     list.appendChild(r); };
   if(jon.length){ const sec=h('div','cs-cng'); sec.appendChild(h('h3',null,'Needs You')); jon.forEach(x=>row(x, sec)); b.appendChild(sec); }
-  if(rest.length){ const sec=h('div','cs-cng'); sec.appendChild(h('h3',null, jon.length ? 'Everything Else' : 'All Failures')); rest.forEach(x=>row(x, sec)); b.appendChild(sec); }
+  /* everything else: one line each (when, system, outcome, job), opening for what went wrong and what was done; grouped by
+     day and shown 15 at a time (Dec 5, 2026) */
+  const line=(x, box)=>{ const k=fKey(x), o=F_OUT.find(z=>z[1]===k); const g=dayGroup(fWhen(x)); if(box._g!==g){ box._g=g; box.appendChild(h('h4','cs-fday',g)); }
+    const r=h('div','cs-frow'); r.dataset.k=k; const sm=btn('sm', null, ()=>{ const on=r.classList.toggle('open'); sm.setAttribute('aria-expanded', String(on)); }); sm.setAttribute('aria-expanded','false'); const tm=fTime(x); sm.appendChild(h('span','tm', tm ? tm.replace(/^[A-Z][a-z]{2} \d{1,2}, \d{4}, /,'') : '')); sm.appendChild(h('span','sy',String(x.system||x.repo||'')));
+    sm.appendChild(h('span','cs-tag '+(o?o[3]:'mute'), String(x.outcome||'Unknown'))); sm.appendChild(h('span','jb', String(x.workflow||'')+(+x.times>1?' · failed '+x.times+' times':''))); r.appendChild(sm);
+    const bd=h('div','bd'); if(tm) bd.appendChild(h('p','when',tm)); if(x.cause){ const p=h('p'); p.appendChild(h('b',null,'What went wrong: ')); p.append(String(x.cause)); bd.appendChild(p); }
+    if(x.done){ const p=h('p'); p.appendChild(h('b',null,'What was done: ')); p.append(String(x.done)); bd.appendChild(p); }
+    const job=extLink(x.url, 'Open the job'+(x.repo?' ('+x.repo+')':'')); if(job.tagName==='A'){ job.title='Opens in GitHub (new tab)'; const p=h('p'); p.appendChild(job); bd.appendChild(p); } r.appendChild(bd); box.appendChild(r); };
+  const restBox=h('div','cs-cng cs-flist'); b.appendChild(restBox);
+  const paintRest=on=>{ restBox.textContent=''; restBox._g=null; const R=rest.filter(x=>!on || fKey(x)===on); if(!R.length){ restBox.hidden=true; return; } restBox.hidden=false;
+    restBox.appendChild(h('h3',null, jon.length ? 'Everything Else' : 'All Failures')); more(restBox, R, line, 15, 'failures'); };
+  paintRest(null); b._paintRest=paintRest;
   if(!L.length) b.appendChild(h('p','cs-none2','No failed jobs in the log.'));
   b.appendChild(h('p','cs-foot','Newest first, the latest 100. Kept in GitHub (GitMISMO/mismo-connections, FAILURE-LOG.md) and copied here by the Failure Watcher. Select a job to open it in GitHub in a new tab.'));
   return b; }
