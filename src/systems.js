@@ -820,7 +820,7 @@ function draw0(){ const root=P.el; if(!root) return; root.textContent=''; root.c
   const tabs=secs.slice(1); if(!tabs.some(x=>x[0]===P.secTab)) P.secTab=tabs.length ? tabs[0][0] : null;
   const cnt={'Follow the Work':journeys(d).length, 'What Changed':swaps(d).length, 'On Its Own':c.jobs, 'Security':d.protection.filter(l=>/in place/i.test(l.status||'')).length+'/'+d.protection.length};
   { const T=(d.todos||[]).reduce((n,g)=>n+(g.items||[]).filter(it=>!it.done && !(dueOf(it) && (dueOf(it)-new Date())/864e5>LATER_DAYS)).length,0)+((M.req&&M.req.items)||[]).filter(x=>!x.done).length; cnt['To Rock Solid']=T; }
-  if(Array.isArray(d.failures)) cnt['Failures']=d.failures.filter(fJon).length;
+  if(Array.isArray(d.failures)) cnt['Failures']=fCount(d);
   if(Array.isArray(d.notices)) cnt['Change Notices']=d.notices.filter(x=>nStat(x)==='wait'||nStat(x)==='jonna').length;
   if(d.keyperson && d.keyperson.people) cnt[d.keyperson.nav||'Coverage']=d.keyperson.people.filter(x=>(x.items||[]).length).length;
   const show=(label, scroll)=>{ P.secTab=label; tabs.forEach(([l, el])=>{ el.hidden= l!==label; }); [...nav.children].forEach(b=>{ const on=b.dataset.tab===label; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
@@ -981,8 +981,15 @@ function relayBand(d){
    [{at, failed, system, repo, workflow, url, times, outcome, cause, done, forJonna, link}]. outcome is Resolved, Needs Jonna,
    Passed On or Fixed Itself. Read only: the page never changes it, and keepFeeds() carries it through every save. */
 const fJon=x=>/needs jonna/i.test(String(x && x.outcome||''));
-const fCount=d=>Array.isArray(d.failures) ? d.failures.filter(fJon).length : 0;
 const fWhen=x=>{ const t=Date.parse((x && (x.failed||x.at))||''); return isNaN(t) ? 0 : t; };
+/* Needs You counted once per job (CN-194, Dec 5, 2026): open Needs Jonna rows, one per job (wf, or repo|workflow when there
+   is no wf), leaving out a job with a Resolved row for the same job newer than its newest Needs Jonna. Every row still shows. */
+const fJob=x=>String(x && x.wf || ((x && x.repo||'')+'|'+(x && x.workflow||'')));
+function fOpenJobs(L){ const res={}, need={};
+  (L||[]).filter(x=>x && typeof x==='object').forEach(x=>{ const j=fJob(x), t=fWhen(x), o=String(x.outcome||'');
+    if(/needs jonna/i.test(o)) need[j]=Math.max(need[j]||0, t); else if(/resolved/i.test(o)) res[j]=Math.max(res[j]||0, t); });
+  return Object.keys(need).filter(j=>!(j in res && res[j]>need[j])); }
+const fCount=d=>Array.isArray(d.failures) ? fOpenJobs(d.failures).length : 0;
 function fTime(x){ const t=fWhen(x); if(!t) return ''; const d=new Date(t); let hh=d.getHours(); const ap=hh<12?'AM':'PM'; hh=hh%12||12; return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()+', '+hh+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap; }
 const safeUrl=u=>{ try{ const x=new URL(String(u||'')); return /^https?:$/.test(x.protocol) ? x.href : null; }catch(e){ return null; } };
 function extLink(u, text){ const href=safeUrl(u); if(!href) return h('span',null,text); const a=h('a',null,text); a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; return a; }
@@ -990,14 +997,14 @@ const F_OUT=[['Needs Jonna','__jonna','Need you','warn'],['Resolved','resolved',
 function fKey(x){ const o=String(x.outcome||'').toLowerCase(); return /needs jonna/.test(o) ? '__jonna' : /resolved/.test(o) ? 'resolved' : /itself/.test(o) ? 'itself' : /passed/.test(o) ? 'passed' : 'other'; }
 function failBand(d){ const b=band('Failures','When a Job Fails','Every 30 minutes the Failure Watcher looks at failed jobs, Power Automate flows and every system’s own health check. It fixes what is routine on its own and emails you only when something needs your approval, in plain words, and you can reply yes to approve. Everything else is in your Morning Summary each day.');
   const L=d.failures.filter(x=>x && typeof x==='object').sort((a,c)=>fWhen(c)-fWhen(a)), jon=L.filter(fJon), rest=L.filter(x=>!fJon(x));
-  const sm=h('div','cs-card cs-rsum2 cs-cn cs-fsum'); const st=h('div','st'); const big=h('div','big'); big.appendChild(h('b',null,String(jon.length))); big.appendChild(h('span',null, jon.length===1?'needs you':'need you')); st.appendChild(big);
+  const sm=h('div','cs-card cs-rsum2 cs-cn cs-fsum'); const st=h('div','st'); const big=h('div','big'); const nJ=fOpenJobs(L).length; big.appendChild(h('b',null,String(nJ))); big.appendChild(h('span',null, nJ===1?'needs you':'need you')); st.appendChild(big);
   st.appendChild(h('p',null, L.length ? L.length+(L.length===1?' failure':' failures')+' in the log' : 'Nothing has failed')); sm.appendChild(st);
   const lk=h('div','cs-lks'); const tiles=[];
   const show=k=>{ const on=k && b._f!==k ? k : null; b._f=on; tiles.forEach(t=>{ t.classList.toggle('on', t.dataset.k===on); t.setAttribute('aria-pressed', String(t.dataset.k===on)); });
     [...b.querySelectorAll('.cs-fr')].forEach(r=>{ r.hidden = !!on && r.dataset.k!==on; }); [...b.querySelectorAll('.cs-cng:not(.cs-flist)')].forEach(g=>{ g.hidden = !g.querySelector('.cs-fr:not([hidden])'); }); if(b._paintRest) b._paintRest(on==='__jonna' ? '__none' : on); };
   big.classList.add('cs-cnall'); big.title='Show every failure'; big.tabIndex=0; big.setAttribute('role','button'); big.addEventListener('click', ()=>show(null)); big.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(null); } });
   const used=F_OUT.filter(o=>o[1]==='__jonna' || L.some(x=>fKey(x)===o[1]));
-  used.forEach(o=>{ const n=L.filter(x=>fKey(x)===o[1]).length; const r=btn('l'+(o[1]==='__jonna' && n ? ' you' : ''), null, ()=>show(o[1])); r.dataset.k=o[1]; r.title='Show just these'; r.setAttribute('aria-pressed','false'); r.appendChild(h('b',null,String(n))); r.appendChild(h('span',null,o[2])); tiles.push(r); lk.appendChild(r); });
+  used.forEach(o=>{ const n=o[1]==='__jonna' ? nJ : L.filter(x=>fKey(x)===o[1]).length; const r=btn('l'+(o[1]==='__jonna' && n ? ' you' : ''), null, ()=>show(o[1])); r.dataset.k=o[1]; r.title='Show just these'; r.setAttribute('aria-pressed','false'); r.appendChild(h('b',null,String(n))); r.appendChild(h('span',null,o[2])); tiles.push(r); lk.appendChild(r); });
   lk.style.setProperty('--n', String(Math.max(2, used.length))); lk.style.setProperty('--n2', String(Math.min(Math.max(2, used.length),4)));
   sm.appendChild(lk); b.appendChild(sm);
   const row=(x, list)=>{ const k=fKey(x), o=F_OUT.find(z=>z[1]===k); const r=h('div','cs-card cs-cnr cs-fr'+(k==='__jonna'?' jon':'')); r.dataset.k=k;

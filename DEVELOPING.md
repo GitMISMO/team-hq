@@ -308,7 +308,9 @@ The MISMO Connections Map (Jonna's Claude Doc) is the source of truth for every 
   minutes) writes its log into `team-hq-data` `data/systemsmap.json` as `docs.current.failures` (newest 100; each entry
   `at`, `failed`, `system`, `repo`, `workflow`, `url`, `times`, `outcome` = Resolved, Needs Jonna, Passed On or Fixed Itself,
   `cause`, `done`, `forJonna`, `link`). The Failures tab shows it (Needs Jonna first and counted in the figure boxes and the
-  tab, then newest first). **Never drop, rename or overwrite `failures` when saving the page**; if the shape changes, the
+  tab, then newest first). Since Dec 5, 2026 (CN-194) Needs You is counted once per job, not per row: `fOpenJobs()` in
+  `src/systems.js` keys each row by `wf` (or `repo|workflow` when there is no `wf`) and leaves out a job with a newer Resolved
+  row; `fCount` (home tile), the Failures big number and Need You box, and the Failures tab count all use it. Every row still shows. **Never drop, rename or overwrite `failures` when saving the page**; if the shape changes, the
   Failure Watcher posts a Change Notice. Since Dec 5, 2026 (CN-182) the watcher also reads every system's health report and
   Power Automate flows, makes routine fixes itself, emails Jonna a Needs You only when she has to approve or do something
   (she can reply yes), and sends one Morning Summary a day; a Needs You whose issue is closed comes in as Resolved. The
