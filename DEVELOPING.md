@@ -419,3 +419,13 @@ resources.mismo.org/connected-systems/ (GitMISMO.github.io connected-systems/) l
   gives every box `owner` (Jonna, Perry or MBA) from mismo-connections SYSTEMS.md's Owner column (outside services get
   none). Connected Systems' Systems section reads `systems[].owner`. To change the order, change `ORDER` there; a new
   system not in it keeps its place after the listed ones.
+
+## When Each Job Last Ran (CN-201, Dec 5, 2026)
+
+- Connected Systems' What Runs on Its Own reads `lastRun` (ISO date and time) and `ok` (false when that run failed) on
+  each item in `current.automations[].items`, and falls back to the Failure Watcher's log where they're missing.
+- `team-hq-data` `tools/automation-runs.mjs`, in the same Connected Systems Order job (every hour at 33 past), reads the
+  newest finished run (success, failure or timeout; cancelled and skipped runs don't count) of each item's GitHub job
+  with NOTICES_TOKEN (read only) and writes only those two fields. `JOBS` there ties each item's name to
+  `repository/workflow file`; an item with no GitHub job (Power Automate flows, jobs that run inside a page while it's
+  open, Coming Next) gets none. When a job is renamed or a new one is added to What Runs on Its Own, change `JOBS`.
