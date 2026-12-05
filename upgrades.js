@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261205h';
+var BUILD='20261205i';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -6016,7 +6016,11 @@ function network(cv){ const ctx=cv.getContext && cv.getContext('2d'); if(!ctx) r
   const frame=()=>{ ctx.clearRect(0,0,w,hh); for(let i=0;i<pts.length;i++){ const a=pts[i]; for(let j=i+1;j<pts.length;j++){ const b=pts[j], dx=a.x-b.x, dy=a.y-b.y, dd=dx*dx+dy*dy; if(dd<16000){ ctx.strokeStyle='rgba(116,191,235,'+(0.35*(1-dd/16000)).toFixed(3)+')'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); } } }
     pts.forEach(p=>{ ctx.fillStyle='rgba(169,216,243,.9)'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); }); };
   let seen=true; if('IntersectionObserver' in window){ const io=new IntersectionObserver(es=>{ seen=es[0].isIntersecting; }); io.observe(cv); }
-  const tick=now=>{ if(!cv.isConnected) return; if(!document.hidden && seen && !scrolling(now)){ pts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>w) p.vx*=-1; if(p.y<0||p.y>hh) p.vy*=-1; }); frame(); } requestAnimationFrame(tick); };
+  /* CN-215 (Dec 5, 2026): drawn while hidden, the canvas measured 0 x 0 and stretched a 1 x 1 picture into a pale fog over the headline.
+     Re-size and re-seed whenever its on-screen size changes, so it is never drawn at 1 x 1 */
+  const fit=()=>{ if(!cv.isConnected) return; const r=cv.getBoundingClientRect(); if(r.width>0 && r.height>0 && (Math.abs(r.width-w)>1 || Math.abs(r.height-hh)>1)){ size(); seed(); if(reduce()) frame(); } };
+  if('ResizeObserver' in window){ try{ new ResizeObserver(()=>fit()).observe(cv); }catch(e){} }
+  const tick=now=>{ if(!cv.isConnected) return; if(!w || !hh) fit(); if(!document.hidden && seen && !scrolling(now)){ pts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; if(p.x<0||p.x>w) p.vx*=-1; if(p.y<0||p.y>hh) p.vy*=-1; }); frame(); } requestAnimationFrame(tick); };
   requestAnimationFrame(()=>{ size(); seed(); if(reduce()) frame(); else tick(); }); }
 function chips(d, box){ box.setAttribute('aria-label','Filter by area or find a system');
   const add=(k,label,col)=>{ const b=btn('cs-chip', null, ()=>{ P.filter=k; box.querySelectorAll('.cs-chip').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); paintState(); }); if(col){ const i=h('i'); i.style.background=col; b.appendChild(i); } b.append(label); b.setAttribute('aria-pressed', String(P.filter===k)); box.appendChild(b); };
