@@ -309,7 +309,10 @@ The MISMO Connections Map (Jonna's Claude Doc) is the source of truth for every 
   `at`, `failed`, `system`, `repo`, `workflow`, `url`, `times`, `outcome` = Resolved, Needs Jonna, Passed On or Fixed Itself,
   `cause`, `done`, `forJonna`, `link`). The Failures tab shows it (Needs Jonna first and counted in the figure boxes and the
   tab, then newest first). **Never drop, rename or overwrite `failures` when saving the page**; if the shape changes, the
-  Failure Watcher posts a Change Notice.
+  Failure Watcher posts a Change Notice. Since Dec 5, 2026 (CN-182) the watcher also reads every system's health report and
+  Power Automate flows, makes routine fixes itself, emails Jonna a Needs You only when she has to approve or do something
+  (she can reply yes), and sends one Morning Summary a day; a Needs You whose issue is closed comes in as Resolved. The
+  Failures intro in `failBand()` (`src/systems.js`) and its Help in `src/tour.js` say this; keep them in step.
 - **Connected Systems, view only (CN-026, CN-027):** the page at /team-hq/connected-systems/ opens for anyone with
   the `connected-systems` tool (People & Access, given on its own, e.g. Rick Hill at MBA) or with Team HQ. Team HQ
   people read the same view-only file with the `team-hq` key, because `connected-systems` isn't in Team HQ's `also`
