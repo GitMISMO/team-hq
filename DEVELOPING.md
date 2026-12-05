@@ -403,3 +403,19 @@ resources.mismo.org/connected-systems/ (GitMISMO.github.io connected-systems/) l
 - CN-191 (the Rock Solid audit, Dec 5, 2026) added 80 items from `team-hq-data` `tools/cn191.mjs`: page safety lists,
   publish only after checks pass, accessibility scans and page errors to the health report for every app, relay,
   Failure Watcher and GitHub items, and Speed items for Summit HQ, CMS and MyMISMO. New kinds: `Speed`.
+
+## Order of Importance and Owners (CN-198, CN-195, Dec 5, 2026)
+
+- Jonna, Dec 5, 2026: within each area the systems go from most to least important. Membership and Money: MISMO Money,
+  Member 360, IIF Planning HQ, MBA Accounting Desk, Membership Desk. Certifications: CMS & Assessors. Standards:
+  Initiative Hub, MMS, Meeting Trackers, Business Glossary, Leadership HQ, MISMO Link. Summits and Sponsorship:
+  Sponsorship Portal, Prospectus, Summit HQ. Marketing: as it was. Team and Operations: Team HQ, Contractor HQ,
+  Scheduler, Huddle, Connected Systems.
+- It is all in the record, not in this code: the order of `current.systems`, `current.appGroups[].ids` (every list and
+  filter grouped by area reads this through `appRank()` in `src/systems.js`), and each box's `x`/`y` (each area's boxes
+  take that area's own spots, top to bottom then left to right, so the block keeps its size and the map its look).
+- `team-hq-data` `tools/systems-order.mjs` (its Connected Systems Order job, every hour at 33 past, 20 minutes after the
+  Connected Systems refresh) puts all three back in this order if a refresh brings the Connections Map's row order, and
+  gives every box `owner` (Jonna, Perry or MBA) from mismo-connections SYSTEMS.md's Owner column (outside services get
+  none). Connected Systems' Systems section reads `systems[].owner`. To change the order, change `ORDER` there; a new
+  system not in it keeps its place after the listed ones.
