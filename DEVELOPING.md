@@ -284,7 +284,12 @@ The MISMO Connections Map (Jonna's Claude Doc) is the source of truth for every 
   fields, scope, titles, count, companies:[{k, n, cid, m, l, p:[[name, title, email]]}]}`), once per tab and again after
   30 minutes, only when someone looks a person up. Picking a person fills name, title, company, email and member
   (`m===1`), and keeps `k` (Member 360 record key) and `cid` (Aptify Company ID) on the panelist so it can be matched
-  again. **Read only: never write to it or use any Member 360 flow or key.** 401, 403 or 404 (no Member 360 access, or
+  again. **In pieces (CN-213, Dec 5, 2026):** `peoplelist` is now also the index `{pieces:{ver, n, companies}, fields, scope,
+  titles, count, updated, writtenBy, sig}`, and `peoplelist-0` … `peoplelist-(n-1)` each hold `{ver, i, n, companiesPacked}`
+  (`companiesPacked` is the JSON text of that piece's companies, same shape; pieces numbered n or above may be empty and
+  `unused`). `plPieces()` in `src/events.js` reads every piece with the same sign-in and uses them only if each has the
+  index's `ver` and its own number `i`, and together they hold `pieces.companies` companies; otherwise it falls back to the
+  index's own `companies` (the old single file, which Member 360 may now stop writing). **Read only: never write to it or use any Member 360 flow or key.** 401, 403 or 404 (no Member 360 access, or
   the list not written yet) quietly says Member 360 isn't available and the details are typed in. Member 360 adds
   fields, never renames; if `scope` shrinks to members and prospects, some people simply won't be found.
 - **Planned, not built:** Member 360 reading the events' contacts (now with each contact's `role`) as prospects (on the Connections Map; Member 360's

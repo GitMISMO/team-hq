@@ -545,10 +545,24 @@ function pTasks(b, ev){
   P.panel.get=ev2=>{ ev2.tasks=get(); }; }
 
 /* Panels (CN-024): who is on each panel, filled in from Member 360's people list.
-   Member 360 keeps member-360/data/peoplelist for this (read only here): {updated, companies:[{k, n, cid, m, l, p:[[name, title, email]]}]}.
+   Member 360 keeps member-360/data/peoplelist for this (read only here). Company shape: {k, n, cid, m, l, p:[[name, title, email]]}.
+   Since CN-213 (Dec 5, 2026) the list comes in pieces: peoplelist is the index {pieces:{ver, n, companies}, fields, scope, titles,
+   count, updated, writtenBy, sig}, and peoplelist-0 … peoplelist-(n-1) are {ver, i, n, companiesPacked} (companiesPacked is the
+   JSON text of that piece's companies). The pieces are used only if every one reads, has the index's ver and its own number,
+   and together they hold pieces.companies companies; otherwise the index's own companies (the old single file) are used.
    Read with the signed-in person's own sign-in; never written to, and none of Member 360's flows or keys are used.
    401, 403 (no Member 360 access) or 404 (not written yet): the details are typed in instead. */
-const PL={state:'', list:null, at:0, wait:null};
+const PL={state:'', list:null, at:0, wait:null, from:''};
+function plPieces(d, get){
+  const P0=d && d.pieces, n=P0 && Number(P0.n);
+  if(!P0 || !Number.isInteger(n) || n<1 || n>200) return Promise.resolve(null);
+  const J=[]; for(let i=0;i<n;i++) J.push(get('peoplelist-'+i).then(x=>{
+    if(!x || x.ver!==P0.ver || Number(x.i)!==i || typeof x.companiesPacked!=='string') throw new Error('piece '+i+' doesn’t match');
+    const c=JSON.parse(x.companiesPacked); if(!Array.isArray(c)) throw new Error('piece '+i+' isn’t a list'); return c; }));
+  return Promise.all(J).then(A=>{ const all=[].concat(...A);
+    if(P0.companies!=null && all.length!==Number(P0.companies)) throw new Error('pieces hold '+all.length+' companies, index says '+P0.companies);
+    return all; })
+    .catch(e=>{ console.warn('Member 360 people list: using the single file', e); return null; }); }
 function peopleList(){
   if(PL.state==='ok' && Date.now()-PL.at<30*60e3) return Promise.resolve(PL.list);
   if(PL.state==='none') return Promise.resolve(null);
@@ -556,14 +570,17 @@ function peopleList(){
   const R=window.__hqRelay, RS=window.ResourcesSession, tok=RS && RS.token && RS.token(), base=R && R.config && R.config.RELAY_URL;
   if(!base || !tok){ PL.state='none'; return Promise.resolve(null); }
   PL.state='loading';
+  const get=id=>fetch(base+'/member-360/data/'+id, {method:'GET', cache:'no-store', headers:{'Authorization':'Bearer '+tok}})
+    .then(r=>{ if(!r.ok) throw new Error(id+' '+r.status); return r.json(); }).then(b=>b && b.data);
   PL.wait=fetch(base+'/member-360/data/peoplelist', {method:'GET', cache:'no-store', headers:{'Authorization':'Bearer '+tok}})
     .then(r=>{ if(r.status===401 || r.status===403 || r.status===404){ PL.state='none'; return null; }
       if(!r.ok){ PL.state='error'; return null; }
-      return r.json().then(b=>{ const d=b && b.data; const L=[];
-        ((d && d.companies)||[]).forEach(c=>{ if(!c) return; (c.p||[]).forEach(x=>{ if(!Array.isArray(x) || !x[0]) return;
+      return r.json().then(b=>{ const d=b && b.data;
+        return plPieces(d, get).then(pc=>{ const L=[]; PL.from=pc ? 'pieces' : 'single';
+        (pc || (d && d.companies) || []).forEach(c=>{ if(!c) return; (c.p||[]).forEach(x=>{ if(!Array.isArray(x) || !x[0]) return;
           const o={name:String(x[0]||''), title:String(x[1]||''), email:String(x[2]||''), company:String(c.n||''), member:c.m===1, level:String(c.l||''), k:c.k==null?'':String(c.k), cid:c.cid==null?'':String(c.cid)};
           o.hay=[o.name, o.company, o.email, o.title].join(' ').toLowerCase(); L.push(o); }); });
-        PL.list=L; PL.at=Date.now(); PL.state='ok'; return L; }); })
+        PL.list=L; PL.at=Date.now(); PL.state='ok'; return L; }); }); })
     .catch(e=>{ console.error('Member 360 people list', e); PL.state='error'; return null; })
     .then(L=>{ PL.wait=null; return L; });
   return PL.wait; }
