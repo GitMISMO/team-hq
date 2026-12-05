@@ -373,3 +373,16 @@ the team error log, which gathers errors from everyone's screen. Its dot turns y
 
 resources.mismo.org/connected-systems/ (GitMISMO.github.io connected-systems/) loads this repository's `src/systems.js` directly to draw a view-only Connected Systems for people without Team HQ. It sets a stand-in `window.__S` = {me: '', db: {collection: () => ({onSnapshot, doc: () => ({set: rejects})})}} and reads the record from its own storage (GitMISMO/connected-systems-data, copied from data/systemsmap.json every 10 minutes by mismo-connections' Connected Systems Copy). Keep `src/systems.js` working with only that: no other Team HQ globals required, `page()`, `onChange()` and the `.cs-nav button[data-tab]` tabs kept. /team-hq/connected-systems/ only forwards there.
 - **Expense Policy card (Nov 26, 2026):** a round "i" beside the Expenses heading opens openPolicy() (the same card as Contractor HQ's), built from MEAL_CAP, DAY_CAP and RCPT_AT plus AIR_OK (airfare over $800 needs approval from the Director of Programs & Operations). It replaced the x2-rules policy note at the bottom of the page.
+
+## Change Notices and Relay Requests pages (Dec 5, 2026)
+
+- **Change Notices** (`noticeBand` in src/systems.js) was reworked for Jonna: three counts that filter (Needs You, In
+  Progress, Done), a Find box and one system dropdown, then one card per notice: from → for, the gist (first sentence,
+  `cnGist`), "What you need to do" for Needs Jonna rows (the status after "Needs Jonna:"), and Details with the full text.
+  Web links in notice text are clickable (`cnText`). The parser in mismo-connections tools/notices-to-teamhq.mjs now
+  treats `\|` inside a cell as text (CN-137 had spilled half a data shape into the For column).
+- **Relay Requests** (CN-181, `relayBand`): reads team-hq-data data/relay-requests/history.json and the Word documents
+  as bytes, through `S.readBytes` (the Connected Systems app) or `__hqRelay.readBytes('team-hq', path)` (Team HQ, added
+  to index.html). Newest first, 10 a page, a right-hand drawer per request with Download the Word Document. The
+  Connected Systems Copy job brings data/relay-requests/ over to connected-systems-data.
+- **Relay and AWS Requests (Jonna)** replaces Requests for Perry (CN-181); its open count sits on Jonna's (You) tile.
