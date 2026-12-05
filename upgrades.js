@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261205e';
+var BUILD='20261205f';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -5792,13 +5792,14 @@ function failBand(d){ const b=band('Failures','When a Job Fails','Every 30 minut
 function todoBand(d){ const b=band('Road to rock solid','What’s Left to Make Each System Rock Solid','What’s open now, who it’s waiting on, and the four safety nets every system gets. Things that aren’t due for months, like key renewals, wait in Coming Up Later and don’t count until they’re close.');
   const wrap=h('div','cs-rs'); b.appendChild(wrap); P.rsWrap=wrap; paintTodos(d); return b; }
 /* Road to Rock Solid, redesigned November 8, 2026: open now by who it waits on, a safety-net grid, and a timeline for later */
+/* an item may name its square with net ('guide', 'tests', 'pub', 'log') when its wording no longer matches (CN-191) */
 const SAFE=[['guide','Guide',/how-it-works guide/i],['tests','Auto tests',/automatic tests/i],['pub','Auto publishing',/automatic publishing/i],['log','Change log',/change log/i]];
 const LATER_DAYS=60;
 function dueOf(it){ if(it.due){ const x=new Date(it.due); if(!isNaN(x)) return x; } const m=/before ([A-Z][a-z]{2,8} \d{1,2}, \d{4})/.exec(it.t||''); if(m){ const x=new Date(m[1]); if(!isNaN(x)) return x; } const m2=/before ([A-Z][a-z]{2,8}) (\d{4})/.exec(it.t||''); if(m2){ const x=new Date(m2[1]+' 1, '+m2[2]); if(!isNaN(x)) return x; } return null; }
 function laneOf(w){ return w==='You' ? 'You' : w==='claude' ? 'claude' : /^(MBA IT|Higher Logic)$/.test(w) ? 'MBA IT and Higher Logic' : w; }
 function paintTodos(d){ const wrap=P.rsWrap; if(!wrap) return; wrap.textContent=''; const by={}; d.systems.forEach(s=>by[s.id]=s); const R=appRank(d), ed=canEdit(), now=new Date();
   const T=d.todos.filter(g=>by[g.sys] && (g.items||[]).length); const all=[]; T.forEach(g=>g.items.forEach(it=>all.push({g, it, sys:g.sys})));
-  const safeK=it=>{ if(it.who!=='claude') return null; const k=SAFE.find(z=>z[2].test(it.t) && !/:/.test(it.t)); return k ? k[0] : null; };
+  const safeK=it=>{ if(it.who!=='claude') return null; if(it.net && SAFE.some(z=>z[0]===it.net)) return it.net; const k=SAFE.find(z=>z[2].test(it.t) && !/:/.test(it.t)); return k ? k[0] : null; };
   const later=all.filter(x=>{ const due=dueOf(x.it); return due && !x.it.done && (due-now)/864e5>LATER_DAYS; });
   const isLater=new Set(later.map(x=>x.it.id)); const safe=all.filter(x=>safeK(x.it)); const isSafe=new Set(safe.map(x=>x.it.id));
   const rest=all.filter(x=>!isLater.has(x.it.id) && !isSafe.has(x.it.id));
