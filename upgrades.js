@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261205f';
+var BUILD='20261205g';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -5832,7 +5832,7 @@ function paintTodos(d){ const wrap=P.rsWrap; if(!wrap) return; wrap.textContent=
     L.forEach((x,k)=>{ const sy=by[x.sys]; const it=x.it; const row=h('div','cs-ri'+(it.done?' done':'')+(P.rsItem===it.id?' open':'')); row.style.setProperty('--pc',colorOf(d,sy)); row.appendChild(check(x));
       const tx=h('div','tx'); const tt=btn('cs-tt', it.t); tt.setAttribute('aria-expanded', String(P.rsItem===it.id)); tt.addEventListener('click', ()=>{ P.rsItem=P.rsItem===it.id?null:it.id; paintTodos(M.data); }); tx.appendChild(tt);
       const mt=h('div','mt'); mt.appendChild(tag(sy)); if(!/claude/i.test(l) && laneOf(it.who)!==it.who) mt.appendChild(h('span','who',it.who)); tx.appendChild(mt);
-      if(P.rsItem===it.id){ if(it.d) tx.appendChild(h('p',null,it.d)); if(it.src) tx.appendChild(h('small',null,'From: '+it.src)); if(it.done && it.at) tx.appendChild(h('small',null,'Done '+new Date(it.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+(it.by?' by '+it.by.replace(/^./,c=>c.toUpperCase()):''))); }
+      if(P.rsItem===it.id){ if(it.d) tx.appendChild(h('p',null,it.d)); if(it.src) tx.appendChild(h('small',null,'From: '+it.src)); if(it.done && doneDay(it)) tx.appendChild(h('small',null,'Done '+doneDay(it).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+((it.by||it.doneBy)?' by '+String(it.by||it.doneBy).replace(/^./,c=>c.toUpperCase()):''))); if(it.done && it.doneNote) tx.appendChild(h('small',null,it.doneNote)); }
       row.appendChild(tx);
       if(k===0){ const g=h('div','cs-grp'); g.appendChild(lh); g.appendChild(row); box.appendChild(g); } else box.appendChild(row); }); });
   if(box.children.length) sec.appendChild(box); else sec.appendChild(h('div','cs-card cs-none2','Nothing open here.')); wrap.appendChild(sec);
@@ -5856,12 +5856,15 @@ function paintTodos(d){ const wrap=P.rsWrap; if(!wrap) return; wrap.textContent=
         const tx=h('div'); tx.appendChild(tag(sy)); tx.appendChild(h('span','t', x.it.t.replace(/ before [A-Z][a-z]+ \d{1,2}, \d{4}/,''))); it.appendChild(tx); it.title=x.it.d||x.it.t; ul.appendChild(it); });
     tlc.appendChild(ul); lt.appendChild(tlc); wrap.appendChild(lt); }
 }
+/* when a To Rock Solid item was checked off: `at` (a time) when Jonna ticks it here; `doneAt` (a YYYY-MM-DD day) when the
+   Safety Worker ticks it (CN-207, Dec 5, 2026), read as midday so it never shows as the day before */
+function doneDay(it){ const t= it.at ? new Date(it.at) : /^\d{4}-\d{2}-\d{2}$/.test(String(it.doneAt||'')) ? new Date(it.doneAt+'T12:00:00') : it.doneAt ? new Date(it.doneAt) : null; return t && !isNaN(t) ? t : null; }
 /* Done So Far: what each system has already finished on its way to rock solid. Three sources, newest first:
    the record's progress list (from each system's GitHub history), items checked off here, and Perry's finished requests. */
 function doneSoFar(d, all, by){ const out=[]; const day=x=>{ const t=new Date(x); return isNaN(t) ? null : t; };
   (Array.isArray(d.progress) ? d.progress : []).forEach(p=>{ if(by[p.sys] && p.t) out.push({sys:p.sys, t:p.t, on:day(p.on+'T12:00:00'), src:p.src||'', id:p.id}); });
   const past=t=>t.replace(/^(Add|Start|Write|Turn on|Confirm|Move|Correct|Fill out|Check|Set up|Build|Switch|Update|Remove|Ask|Make|Send|Get|Put|Give|Fix)\b/, w=>({Add:'Added',Start:'Started',Write:'Wrote','Turn on':'Turned on',Confirm:'Confirmed',Move:'Moved',Correct:'Corrected','Fill out':'Filled out',Check:'Checked','Set up':'Set up',Build:'Built',Switch:'Switched',Update:'Updated',Remove:'Removed',Ask:'Asked',Make:'Made',Send:'Sent',Get:'Got',Put:'Put',Give:'Gave',Fix:'Fixed'})[w]);
-  all.filter(x=>x.it.done).forEach(x=>out.push({sys:x.sys, t:past(x.it.t), on:x.it.at?day(x.it.at):null, src:'Checked off here', id:x.it.id}));
+  all.filter(x=>x.it.done).forEach(x=>out.push({sys:x.sys, t:past(x.it.t), on:doneDay(x.it), src:x.it.doneBy==='Safety Worker' ? 'Safety Worker' : 'Checked off here', id:x.it.id}));
   ((M.req && M.req.items) || []).filter(x=>x.done && by[x.sys]).forEach(x=>out.push({sys:x.sys, t:x.t, on:x.doneOn?day(x.doneOn+'T12:00:00'):null, src:'Relay or AWS request', id:x.id}));
   return out.sort((a,b)=>(b.on||0)-(a.on||0)); }
 function doneSection(d, wrap, by, tag, DS, R){ if(!DS.length) return; const fmt=x=>x ? x.toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
@@ -5921,7 +5924,7 @@ function reqSection(d, wrap, by, tag){ const Q=(M.req && Array.isArray(M.req.ite
       g.appendChild(row); }); box.appendChild(g); });
   sec.appendChild(box); wrap.appendChild(sec); }
 function toggleTodo(sys, id){ const d=M.data; const nd=clone(d); const g=nd.todos.find(x=>x.sys===sys); const it=g && g.items.find(x=>x.id===id); if(!it) return;
-  it.done=!it.done; if(it.done){ it.at=Date.now(); it.by=me(); } else { delete it.at; delete it.by; }
+  it.done=!it.done; if(it.done){ it.at=Date.now(); it.by=me(); } else { delete it.at; delete it.by; delete it.doneAt; delete it.doneBy; delete it.doneNote; }
   P.rsItem=null; save(nd, (it.done?'Checked off: ':'Back on the list: ')+it.t); }
 function balance(left, panel){ const fit=()=>{ if(!left.isConnected) return; const lh=Math.max(320, left.offsetHeight), one=getComputedStyle(left.parentNode).gridTemplateColumns.split(' ').filter(Boolean).length<2;
     if(panel.classList.contains('is-intro')){ panel.style.height=lh+'px'; panel.style.minHeight=''; } else { panel.style.height=''; panel.style.minHeight=one?'':lh+'px'; }
@@ -13130,6 +13133,8 @@ const NEW=[
 <p>The <b>Change Notices</b> tab shows what each system is waiting on. When one system changes something another uses (a name, an address, a route, a data shape), its Claude posts a notice for every system that has to act, in GitHub (GitMISMO/mismo-connections), where every system’s Claude can reach it, including Perry’s and Vanessa’s. Each system’s Claude checks for its own at the start of every session and on its daily check, makes the matching change in its own system, and marks it Done (or Not Needed, with the reason). Only notices marked <b>Needs Jonna</b> come to you; they’re listed first. The tab is brought up to date with each refresh.</p>
 <h4>Failures</h4>
 <p>The <b>Failures</b> tab is the log of GitHub jobs that failed. Every 30 minutes the Failure Watcher looks at failed jobs, Power Automate flows and every system’s own health check (Team HQ’s Daily Health Check included). It fixes what is routine on its own and emails Jonna only when something needs her approval, in plain words, and she can reply yes to approve. Everything else is in her Morning Summary each day. A Needs Jonna whose issue is closed shows as Resolved, so the count shows only what is still waiting. Newest first, with the ones marked <b>Needs Jonna</b> listed first and counted in the figure boxes at the top of the page (and on the tab and the Overview tile). Each job is counted once, however many rows it has, and a job with a newer Resolved row isn’t counted; every row still shows. Each row shows when it failed, the system, the job (select it to open it in GitHub in a new tab), what happened (Resolved, Needs Jonna, Passed On or Fixed Itself), what went wrong and what was done; a Needs Jonna row also says what she needs to do, with a link. Select a box above the list to see just those. The Failure Watcher keeps the log up to date on its own; it isn’t edited here.</p>
+<h4>To Rock Solid and the Safety Worker</h4>
+<p><b>To Rock Solid</b> lists what is still open for each system. Jonna can check an item off here. The <b>Safety Worker</b> (the Engine room box on the map) works through the list each night at 2:41 AM Mountain: it gives each system up to two of its open items as a Change Notice and ticks each one off when the system finishes it, with the date and what was done. MISMO Money’s items are done by pull request and go live only when its check passes. It never touches the website or items for Jonna, Perry or MBA IT; those stay on the list for them.</p>
 <h4>Edit Mode (Jonna, and Vanessa as Backup)</h4>
 <p>Click <b>Edit</b> at the top. Select a system to change its status, status note or details; <b>Add a System</b> or <b>Add a Connection</b>; drag a box to move it. Anything still to confirm shows an amber dot, only in Edit mode. <b>Set Aside</b> takes something off the map without deleting it, and <b>Set Aside (n)</b> brings it back. Every save updates the as-of date, and Undo is on the message that appears.</p>`}
 ];
