@@ -426,6 +426,8 @@ resources.mismo.org/connected-systems/ (GitMISMO.github.io connected-systems/) l
   each item in `current.automations[].items`, and falls back to the Failure Watcher's log where they're missing.
 - `team-hq-data` `tools/automation-runs.mjs`, in the same Connected Systems Order job (every hour at 33 past), reads the
   newest finished run (success, failure or timeout; cancelled and skipped runs don't count) of each item's GitHub job
-  with NOTICES_TOKEN (read only) and writes only those two fields. `JOBS` there ties each item's name to
+  with NOTICES_TOKEN (read only) and writes only those two fields. NOTICES_TOKEN isn't a secret in `team-hq-data` yet
+  (Dec 5, 2026), so for now it reads with the job's own key: public repositories' jobs and `team-hq-data`'s own (10 of the
+  38 items it ties to a GitHub job); adding NOTICES_TOKEN there fills in the rest at the next run. `JOBS` there ties each item's name to
   `repository/workflow file`; an item with no GitHub job (Power Automate flows, jobs that run inside a page while it's
   open, Coming Next) gets none. When a job is renamed or a new one is added to What Runs on Its Own, change `JOBS`.
