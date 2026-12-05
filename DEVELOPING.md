@@ -389,3 +389,15 @@ resources.mismo.org/connected-systems/ (GitMISMO.github.io connected-systems/) l
   to index.html). Newest first, 10 a page, a right-hand drawer per request with Download the Word Document. The
   Connected Systems Copy job brings data/relay-requests/ over to connected-systems-data.
 - **Relay and AWS Requests (Jonna)** replaces Requests for Perry (CN-181); its open count sits on Jonna's (You) tile.
+
+## To Rock Solid items (CN-191, Dec 5, 2026)
+
+- Each item in `systemsmap` `current.todos[].items` is `{id, t, d, who, kind, src, done}` (plus `at`, `by`, `doneNote`
+  when checked off). Only Jonna checks items off; a notice or a Claude adds and rewords them, never ticks them.
+- The Safety Nets grid (`SAFE` and `safeK` in `src/systems.js`) finds an item's square from its wording ("how-it-works
+  guide", "automatic tests", "automatic publishing", "change log"). When an item is reworded so it no longer says
+  that, give it `net` (`guide`, `tests`, `pub` or `log`) so it stays in its square; without it the square would show
+  as in place. CN-191 did this for signin-1, sched-1, iif-1 and iif-2.
+- CN-191 (the Rock Solid audit, Dec 5, 2026) added 80 items from `team-hq-data` `tools/cn191.mjs`: page safety lists,
+  publish only after checks pass, accessibility scans and page errors to the health report for every app, relay,
+  Failure Watcher and GitHub items, and Speed items for Summit HQ, CMS and MyMISMO. New kinds: `Speed`.
