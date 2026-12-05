@@ -6,6 +6,7 @@ Team HQ is kept safe.
 
 ## December 2026
 
+- **Dec 5** — Connected Systems: Change Notices reworked (Needs You, In Progress and Done counts that filter, Find and a system list, one card per notice with what you need to do and Details). New Relay Requests section (CN-181): every request sent to MBA IT, with its details and Word document. Requests for Perry is now Relay and AWS Requests (Jonna).
 - **Dec 5** — Health alerts now go to the Failure Watcher, which emails Jonna only when she needs to approve something (CN-180). The Daily Health Check runs every day and writes what it finds for the watcher instead of opening a GitHub issue for Jonna; System Health in Team HQ is unchanged.
 
 ## November 2026

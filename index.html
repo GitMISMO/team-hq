@@ -975,6 +975,10 @@
       var bin = atob((b && b.content) || ''), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       var t = new TextDecoder('utf-8').decode(bytes); return t ? JSON.parse(t) : null; }); },
+    /* any file, as bytes (Connected Systems' Relay Requests: history.json and the Word documents, CN-181, Dec 5, 2026) */
+    readBytes: function (proj, path) { return call(proj, '/file/' + String(path).split('/').map(encodeURIComponent).join('/'), 'GET').then(function (b) {
+      var bin = atob(String((b && b.content) || '').replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return bytes; }); },
     readOther: function (proj, name) { return call(proj, '/data/' + encodeURIComponent(name), 'GET').then(function (b) { return (b && b.data) || null; }); },
     why: function () { return status.lastWhy || WHY[status.lastError] || status.lastError || ''; },
     config: { RELAY_URL: RELAY_URL, PROJECT: PROJECT, PRIVATE: PRIVATE, POLL_MS: POLL_MS, COOL_POLL_MS: COOL_POLL_MS } };
