@@ -395,7 +395,20 @@ resources.mismo.org/connected-systems/ (GitMISMO.github.io connected-systems/) l
 ## To Rock Solid items (CN-191, Dec 5, 2026)
 
 - Each item in `systemsmap` `current.todos[].items` is `{id, t, d, who, kind, src, done}` (plus `at`, `by`, `doneNote`
-  when checked off). Only Jonna checks items off; a notice or a Claude adds and rewords them, never ticks them.
+  when checked off). Jonna checks items off here (`at` a time, `by` her id). The only other thing that ticks them is
+  mismo-connections' **Safety Worker** (CN-207, Dec 5, 2026; `.github/workflows/safety-worker.yml`, every night at 2:41 AM
+  Denver): when its notice for an item is Done it writes `done: true`, `doneAt` (a YYYY-MM-DD day), `doneBy: "Safety Worker"`
+  and `doneNote`. `doneDay()` in `src/systems.js` reads either `at` or `doneAt` (a day is read as midday), the item shows
+  `by`/`doneBy` and `doneNote`, Done So Far lists it as from the Safety Worker, and unticking clears all of them. A notice
+  or a Claude adds and rewords items, never ticks them. Each night the Safety Worker also posts, for each of Jonna's
+  automatic systems with nothing still open from it, one approved notice with up to two of its open items Claude can do.
+  MISMO Money is included (CN-210): its items are done by pull request under financials-data BUILDING.md and go live
+  only when its check passes. Never the website, and never items for Jonna, Perry or MBA IT.
+- The Safety Worker is on the map (CN-207): an Engine room box `worker` (owner Jonna, `serves` Jonna's apps), lines
+  `worker → notices` (tonight's To Rock Solid notices) and `worker → team` (items ticked off), and a Daily line in What
+  Runs on Its Own. `team-hq-data` `tools/systems-order.mjs` (`KEEP`, hourly at 33 past) puts any of these back if a
+  Connections Map refresh drops them, and adds nothing when the map brings its own (matched by name).
+  `tools/automation-runs.mjs` `JOBS` ties the line to `mismo-connections/safety-worker.yml`.
 - The Safety Nets grid (`SAFE` and `safeK` in `src/systems.js`) finds an item's square from its wording ("how-it-works
   guide", "automatic tests", "automatic publishing", "change log"). When an item is reworded so it no longer says
   that, give it `net` (`guide`, `tests`, `pub` or `log`) so it stays in its square; without it the square would show
