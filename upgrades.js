@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261205a';
+var BUILD='20261205b';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -4995,6 +4995,58 @@ html[data-theme="dark"] .cs-n .box{fill:color-mix(in srgb,var(--pc,#9fb3c4) 18%,
 .cs-pb>p{margin:0;font-size:14px}
 .cs-tag{display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-weight:700;font-size:10.5px;line-height:1.3;letter-spacing:.05em;text-transform:uppercase;border-radius:3px;padding:2px 6px;white-space:nowrap;vertical-align:middle}
 .cs-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+/* Relay Requests, Dec 5, 2026 (CN-181) */
+.cs-rrs{grid-template-columns:repeat(3,minmax(0,1fr))}.cs-rrs .c{cursor:default}
+button.cs-rrr{all:unset;box-sizing:border-box;display:block;cursor:pointer;width:100%;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--sky,#74bfeb);border-radius:8px;padding:11px 14px}
+button.cs-rrr.ok{border-left-color:#2fbf71}button.cs-rrr.nn{border-left-color:var(--border-strong,#9fb3c4)}button.cs-rrr.warn{border-left-color:#f2b134}
+button.cs-rrr:hover{box-shadow:var(--shadow)}button.cs-rrr:focus-visible{outline:2px solid var(--sky,#74bfeb);outline-offset:2px}
+.cs-rrpg{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;font-size:13px;color:var(--ink-3)}
+.cs-rrscrim{position:fixed;inset:0;z-index:400;background:rgba(6,32,47,.35)}
+.cs-rrdw{position:fixed;z-index:401;top:0;right:0;bottom:0;width:min(520px,100vw);background:var(--surface);box-shadow:-12px 0 40px rgba(6,32,47,.28);display:flex;flex-direction:column;animation:csrrin .2s ease-out}
+@keyframes csrrin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.cs-rrdw .hd{display:flex;gap:12px;align-items:flex-start;padding:18px 20px 14px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,#0b7285,color-mix(in srgb,#0b7285 55%,#06202f));color:#fff}
+.cs-rrdw .hd .cs-k{color:rgba(255,255,255,.8)}.cs-rrdw .hd h3{margin:4px 0 8px;font-size:20px;color:#fff}.cs-rrdw .hd .mt{margin:0;font-size:12.5px;color:#d8edf2;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cs-rrdw .hd .cs-tag{background:rgba(255,255,255,.95)}
+.cs-rrdw .hd .x{margin-left:auto;flex:none;width:32px;height:32px;border-radius:6px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer}
+.cs-rrdw .bd{padding:6px 20px 24px;overflow:auto;flex:1}
+.cs-rrdw h4{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:16px 0 5px}
+.cs-rrdw p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}.cs-rrdw ol{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
+.cs-rrdw .dl{margin-top:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cs-rrdw .dl small{color:var(--ink-3);font-size:12px}
+@media (max-width:760px){ .cs-rrs{grid-template-columns:repeat(3,minmax(0,1fr))} .cs-rrdw{width:100vw} }
+/* Change Notices, Dec 5, 2026 */
+.cs-n2s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;align-items:stretch}
+.cs-n2s .fr{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,280px);gap:10px}
+.cs-n2s .sys{font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2,var(--surface));border:1px solid var(--border-strong,var(--border));border-radius:8px;padding:0 10px;min-height:42px}
+.cs-n2s .c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.cs-n2s .c b{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;min-width:1.2ch}
+.cs-n2s .c span{display:flex;flex-direction:column;gap:2px;min-width:0}.cs-n2s .c strong{font-size:14px}.cs-n2s .c small{font-size:12px;color:var(--ink-3)}
+.cs-n2s .c.you{border-color:#f2b134;background:color-mix(in srgb,#f2b134 10%,var(--surface))}.cs-n2s .c.you b{color:#b9770e}
+.cs-n2s .c.prog b{color:var(--navy-mid,#2c6a96)}.cs-n2s .c.ok b{color:#1a8a5a}.cs-n2s .c.calm b{color:var(--ink-3)}
+.cs-n2s .c.on{box-shadow:inset 0 0 0 2px var(--navy-mid,#2c6a96);border-color:transparent}.cs-n2s .c:focus-visible{outline:2px solid var(--sky,#74bfeb);outline-offset:2px}
+:root[data-theme="dark"] .cs-n2s .c.prog b{color:var(--sky,#74bfeb)}:root[data-theme="dark"] .cs-n2s .c.ok b{color:#4fc79b}:root[data-theme="dark"] .cs-n2s .c.you b{color:#f2b134}:root[data-theme="dark"] .cs-n2s .c.on{box-shadow:inset 0 0 0 2px var(--sky,#74bfeb)}
+.cs-n2s .find{display:flex;align-items:center;gap:8px;border:1px solid var(--border-strong,var(--border));border-radius:8px;padding:0 12px;background:var(--surface-2,var(--surface))}
+.cs-n2s .find svg{width:17px;height:17px;fill:none;stroke:var(--ink-3);stroke-width:2;flex:none}.cs-n2s .find input{all:unset;flex:1;min-width:0;font-size:14px;color:var(--ink);padding:10px 0}
+.cs-n2c{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 2px}.cs-n2c[hidden]{display:none}
+.cs-n2c .chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:5px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.cs-n2c .chip span{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}.cs-n2c .chip.on{background:var(--navy,#0d314c);border-color:var(--navy,#0d314c);color:#fff}.cs-n2c .chip.on span{color:#cfe3f1}
+:root[data-theme="dark"] .cs-n2c .chip.on{background:var(--sky,#74bfeb);border-color:var(--sky,#74bfeb);color:var(--navy,#0d314c)}:root[data-theme="dark"] .cs-n2c .chip.on span{color:var(--navy,#0d314c)}
+.cs-n2g{margin-top:16px;display:flex;flex-direction:column;gap:8px}.cs-n2g h3{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin:0 0 2px}.cs-n2g.you h3{color:#b9770e}
+.cs-n2g .none{margin:0;padding:14px 16px;border:1px dashed var(--border);border-radius:8px;color:var(--ink-3);font-size:13.5px}
+.cs-n2r{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--sky,#74bfeb);border-radius:8px;padding:11px 14px}
+.cs-n2r.jonna{border-left-color:#f2b134}.cs-n2r.done,.cs-n2r.nn{border-left-color:#2fbf71}.cs-n2r.held{border-left-color:var(--border-strong,#9fb3c4)}
+.cs-n2r .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cs-n2r .no{font-size:12px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.cs-n2r .rt{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;min-width:0}.cs-n2r .rt .ar{color:var(--ink-3);font-weight:400}
+.cs-n2r .age{margin-left:auto;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.cs-n2r .gist{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink)}
+.cs-n2r .ask{margin-top:10px;padding:10px 12px;border-radius:6px;background:color-mix(in srgb,#f2b134 12%,var(--surface));border:1px solid color-mix(in srgb,#f2b134 45%,transparent)}
+.cs-n2r .ask b{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#9a6510;margin-bottom:3px}.cs-n2r .ask p{margin:0;font-size:13.5px;line-height:1.5}
+:root[data-theme="dark"] .cs-n2r .ask b{color:#f2b134}
+.cs-n2r .more{margin-top:6px}.cs-n2r .more summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--navy-mid,#2c6a96);list-style:none;display:inline-flex;align-items:center;gap:5px}
+.cs-n2r .more summary::-webkit-details-marker{display:none}.cs-n2r .more summary::before{content:'▸';font-size:10px;transition:transform .15s}.cs-n2r .more[open] summary::before{transform:rotate(90deg)}
+:root[data-theme="dark"] .cs-n2r .more summary{color:var(--sky,#74bfeb)}
+.cs-n2r dl{margin:8px 0 2px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 14px;font-size:13px}.cs-n2r dt{color:var(--ink-3);font-weight:600}.cs-n2r dd{margin:0;color:var(--ink-2);line-height:1.5;overflow-wrap:anywhere}
+@media (max-width:760px){ .cs-n2s .fr{grid-template-columns:1fr} .cs-n2s .find{min-height:42px} .cs-n2s .c{flex-direction:column;align-items:flex-start;gap:4px;padding:10px} .cs-n2s .c b{font-size:24px} .cs-n2s .c small{display:none} .cs-n2r dl{grid-template-columns:1fr} .cs-n2r dt{margin-top:4px} .cs-n2r .age{margin-left:0;width:100%} }
 .cs-cn .cs-lks .l{cursor:pointer}.cs-cn .big.cs-cnall{cursor:pointer}.cs-cng[hidden]{display:none}
 .cs-cndone{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.cs-cndone.on{font-weight:700;color:var(--ink)}
 .cs-cng{margin-top:16px;display:flex;flex-direction:column;gap:8px}.cs-cng h3{font-size:15px;margin:0 0 2px}
@@ -5493,6 +5545,7 @@ function draw0(){ const root=P.el; if(!root) return; root.textContent=''; root.c
   if(Array.isArray(d.todos) && d.todos.length){ const br=todoBand(d); root.appendChild(br); addSec('To Rock Solid', br); }
   if(Array.isArray(d.notices) && d.notices.length){ const bn=noticeBand(d); root.appendChild(bn); addSec('Change Notices', bn); }
   if(Array.isArray(d.failures)){ const bf=failBand(d); root.appendChild(bf); addSec('Failures', bf); }
+  { const brr=relayBand(d); if(brr){ root.appendChild(brr); addSec('Relay Requests', brr); } }
   if(d.keyperson && Array.isArray(d.keyperson.people) && d.keyperson.people.length){ const bk=peopleBand(d); root.appendChild(bk); addSec(d.keyperson.nav||'Coverage', bk); }
   else if(d.keyperson && Array.isArray(d.keyperson.groups) && d.keyperson.groups.length){ const bk=keyBand(d); root.appendChild(bk); addSec('Depends on Jonna', bk); }
   /* protection */
@@ -5540,29 +5593,128 @@ const CN_KEEP_DAYS=14;
 function nDoneAt(x){ const m=/^(?:done|not needed)\D*?([A-Z][a-z]{2,8} \d{1,2}, \d{4})/i.exec(String(x.status||'')) || /([A-Z][a-z]{2,8} \d{1,2}, \d{4})/.exec(String(x.posted||'')); if(!m) return null; const t=new Date(m[1]); return isNaN(t) ? null : t; }
 function nStale(x){ const t=nDoneAt(x); return !!t && (Date.now()-t)/864e5 > CN_KEEP_DAYS; }
 function nStat(x){ const s=String(x.status||''); return /^done/i.test(s) ? 'done' : /^not needed/i.test(s) ? 'nn' : /needs jonna/i.test(s) ? 'jonna' : 'wait'; }
-function noticeBand(d){ const b=band('Change notices','What Each System Is Waiting On','When one system changes something another uses, it posts a notice for each system that has to act. Each system’s Claude checks for its own at the start of every session and on its daily check, does its part, and marks it done. Only the ones marked Needs Jonna come to you.');
-  const L=d.notices.slice(), open=L.filter(x=>nStat(x)==='wait'||nStat(x)==='jonna'), jon=L.filter(x=>nStat(x)==='jonna'), done=L.filter(x=>(nStat(x)==='done'||nStat(x)==='nn') && !nStale(x)), cleared=L.filter(x=>(nStat(x)==='done'||nStat(x)==='nn') && nStale(x)).length;
-  const sm=h('div','cs-card cs-rsum2 cs-cn'); const st=h('div','st'); const big=h('div','big'); big.appendChild(h('b',null,String(open.length))); big.appendChild(h('span',null, open.length===1?'notice waiting':'notices waiting')); st.appendChild(big);
-  const dn=btn('cs-cndone', done.length+' done', ()=>show('__done')); dn.title='Show the finished ones'; const pl=h('p'); pl.appendChild(dn); pl.append(' · '+(jon.length ? jon.length+' need you' : 'none need you')); st.appendChild(pl); sm.appendChild(st); dn.dataset.k='__done'; sm._dn=dn;
-  const by={}; open.forEach(x=>{ const k=x.for||'Unassigned'; (by[k]=by[k]||[]).push(x); });
-  const keys=Object.keys(by).sort((a,b)=>a.localeCompare(b)); const lk=h('div','cs-lks'); { const nT=Math.max(2, Math.min(6, keys.length+(jon.length?1:0))); lk.style.setProperty('--n', String(nT)); lk.style.setProperty('--n2', String(Math.min(nT,4))); } /* every tile on one row where it fits, so there's no empty space beside them */
-  /* each tile shows just the notices it counts (select it again, or the big number, for all) */
-  const tiles=sm._dn ? [sm._dn] : [], show=k=>{ const on=k && b._f!==k ? k : null; b._f=on; tiles.forEach(t=>{ t.classList.toggle('on', t.dataset.k===on); t.setAttribute('aria-pressed', String(t.dataset.k===on)); });
-    [...b.querySelectorAll('.cs-cng')].forEach(g=>{ g.hidden = !!on && g.dataset.k!==on; }); const first=[...b.querySelectorAll('.cs-cng')].find(g=>!g.hidden); if(on && first) requestAnimationFrame(()=>first.scrollIntoView({block:'start', behavior:reduce()?'auto':'smooth'})); };
-  const tile=(k, n, label, cls)=>{ const r=btn('l'+(cls?' '+cls:''), null, ()=>show(k)); r.dataset.k=k; r.title='Show just these'; r.setAttribute('aria-pressed','false'); r.appendChild(h('b',null,String(n))); r.appendChild(h('span',null,label)); tiles.push(r); lk.appendChild(r); };
-  big.classList.add('cs-cnall'); big.title='Show every notice'; big.addEventListener('click', ()=>show(null)); big.tabIndex=0; big.setAttribute('role','button'); big.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(null); } });
-  if(jon.length) tile('__jonna', jon.length, 'Need you', 'you');
-  keys.forEach(k=>tile(k, by[k].length, 'Waiting on '+k));
-  if(!keys.length){ const r=h('div','l ok'); r.appendChild(h('b',null,'0')); r.appendChild(h('span',null,'Nothing waiting')); lk.appendChild(r); }
-  sm.appendChild(lk); b.appendChild(sm);
-  const row=(x, list)=>{ const r=h('div','cs-card cs-cnr'+(nStat(x)==='jonna'?' jon':'')); const top=h('div','t'); top.appendChild(h('b',null,x.n||'')); top.appendChild(h('span',null,(x.from||'')+' → '+(x.for||''))); const k=nStat(x);
-    const tg=h('span','cs-tag '+(k==='done'?'ok':k==='jonna'?'warn':k==='nn'?'mute':'prog'), k==='done'?'Done':k==='nn'?'Not Needed':k==='jonna'?'Needs Jonna':'Waiting'); top.appendChild(tg); if(x.posted) top.appendChild(h('small',null,x.posted)); r.appendChild(top);
-    r.appendChild(h('p','w', x.what||'')); if(x.todo) { const td=h('p','d'); td.appendChild(h('b',null,'To do: ')); td.append(x.todo); r.appendChild(td); }
-    if(k!=='wait' && x.status && !/^(waiting|done|not needed|needs jonna)$/i.test(String(x.status).trim())) r.appendChild(h('p','s', x.status)); list.appendChild(r); };
-  if(jon.length){ const sec=h('div','cs-cng'); sec.dataset.k='__jonna'; sec.appendChild(h('h3',null,'Needs You')); jon.forEach(x=>row(x, sec)); b.appendChild(sec); }
-  keys.forEach(k=>{ const w=by[k].filter(x=>nStat(x)==='wait'); if(!w.length) return; const sec=h('div','cs-cng'); sec.dataset.k=k; sec.appendChild(h('h3',null,'Waiting on '+k)); w.forEach(x=>row(x, sec)); b.appendChild(sec); });
-  if(done.length){ const sec=h('div','cs-cng'); sec.dataset.k='__done'; sec.appendChild(h('h3',null,'Done')); done.slice().reverse().slice(0,12).forEach(x=>row(x, sec)); b.appendChild(sec); }
-  b.appendChild(h('p','cs-foot','Kept in GitHub (GitMISMO/mismo-connections, CHANGE-NOTICES.md), where every system’s Claude can reach them, and brought in with each refresh. Finished notices clear off this page '+CN_KEEP_DAYS+' days after they’re done'+(cleared?' ('+cleared+' cleared so far)':'')+'; GitHub keeps the full history.'));
+/* The Change Notices page, reworked Dec 5, 2026 (Jonna: "confusing and hard to understand what I'm looking at"):
+   three counts that filter (Needs You, In Progress, Done), then the notices that need Jonna as cards that say what to do,
+   then everything in progress as one line each (from → for, the gist, how long it has waited), opening for the detail.
+   A system filter and a Find box replace the old row of tiles. Each notice's long technical text stays one click away. */
+const cnDay=x=>{ const m=/([A-Z][a-z]{2,8} \d{1,2}, \d{4})/.exec(String(x||'')); if(!m) return null; const t=new Date(m[1]); return isNaN(t) ? null : t; };
+function cnAge(x){ const t=cnDay(x.posted); if(!t) return ''; const n=Math.max(0, Math.floor((Date.now()-t)/864e5)); return n===0 ? 'today' : n===1 ? '1 day' : n+' days'; }
+/* the gist: the first sentence, without "Approved by Jonna (Dec 1, 2026):" in front, cut at a word */
+function cnGist(t, max){ let s=String(t||'').replace(/^(approved by )?jonna[^:]{0,40}:\s*/i,'').replace(/^(new|done|confirmed live|heads-up)\s*:\s*/i, m=>m); max=max||150;
+  const m=/^(.+?[.!?])(\s+(?=[A-Z“"(])|$)/.exec(s); let g=(m ? m[1] : s).trim(); if(g.length>max){ g=g.slice(0,max); g=g.slice(0, Math.max(g.lastIndexOf(' '), max-20)).replace(/[,;:(\s]+$/,'')+'…'; } return g; }
+/* plain text with its web links clickable */
+function cnText(tag, cls, t){ const el=h(tag, cls); const parts=String(t||'').split(/(https?:\/\/[^\s)<>,;]+[^\s)<>,;.])/); parts.forEach((p,i)=>{ if(i%2) el.appendChild(extLink(p, p.replace(/^https?:\/\/(www\.)?/,''))); else if(p) el.append(p); }); return el; }
+function cnAsk(x){ const a=String(x.status||'').replace(/^needs jonna\s*[:.\-–—]?\s*/i,'').trim(); return a.charAt(0).toUpperCase()+a.slice(1); }
+function cnKind(x){ const k=nStat(x); return k==='wait' && /^held/i.test(String(x.status||'')) ? 'held' : k; }
+function noticeBand(d){
+  const b=band('Change Notices','What’s Moving Between Systems','When one system changes something another one uses, it posts a notice for each system that has to act. That system’s Claude picks it up on its own, does its part and marks it done. You only need to look at Needs You.');
+  const L=d.notices.filter(x=>x && typeof x==='object'), jon=L.filter(x=>nStat(x)==='jonna'), wait=L.filter(x=>nStat(x)==='wait'),
+        done=L.filter(x=>(nStat(x)==='done'||nStat(x)==='nn') && !nStale(x)).sort((a,c)=>(cnDay(c.status)||0)-(cnDay(a.status)||0)||String(c.n).localeCompare(String(a.n))),
+        cleared=L.filter(x=>(nStat(x)==='done'||nStat(x)==='nn') && nStale(x)).length;
+  const S={ view:'open', sys:null, q:'' };
+  /* the counts */
+  const top=h('div','cs-card cs-n2s'); const counts=[];
+  const cnt=(k, n, label, sub, cls)=>{ const c=btn('c '+cls, null, ()=>{ S.view = S.view===k && k!=='open' ? 'open' : k; paint(); }); c.dataset.k=k; c.setAttribute('aria-pressed','false');
+    c.appendChild(h('b',null,String(n))); const t=h('span'); t.appendChild(h('strong',null,label)); t.appendChild(h('small',null,sub)); c.appendChild(t); counts.push(c); top.appendChild(c); };
+  cnt('jonna', jon.length, 'Needs You', jon.length ? 'only you can do these' : 'nothing for you', jon.length ? 'you' : 'calm');
+  cnt('open', wait.length, 'In Progress', 'systems working on them', 'prog');
+  cnt('done', done.length, 'Done', 'in the last '+CN_KEEP_DAYS+' days', 'ok');
+  const fw=h('label','find'); fw.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>';
+  const fi=h('input'); fi.type='search'; fi.placeholder='Find a notice or word'; fi.setAttribute('aria-label','Find a notice'); fi.addEventListener('input', ()=>{ S.q=fi.value.trim().toLowerCase(); paint(); }); fw.appendChild(fi);
+  /* the systems filter: one dropdown (a row of 27 buttons was more noise than help, Dec 5, 2026) */
+  const sel=h('select','sys'); sel.setAttribute('aria-label','Show one system'); sel.addEventListener('change', ()=>{ S.sys=sel.value||null; paint(); });
+  const fr=h('div','fr'); fr.appendChild(fw); fr.appendChild(sel); top.appendChild(fr);
+  b.appendChild(top);
+  const body=h('div','cs-n2b'); b.appendChild(body);
+  const hit=x=>!S.q || [x.n,x.from,x.for,x.what,x.todo,x.status].join(' ').toLowerCase().indexOf(S.q)>=0;
+  const sysOf=x=>x.for||'Unassigned';
+  /* one notice */
+  const card=x=>{ const k=cnKind(x), r=h('article','cs-n2r '+k);
+    const hd=h('div','hd'); hd.appendChild(h('span','no',x.n||'')); const rt=h('span','rt'); rt.appendChild(h('span','f',x.from||'')); rt.appendChild(h('span','ar','→')); rt.appendChild(h('span','to',x.for||'')); hd.appendChild(rt);
+    hd.appendChild(h('span','cs-tag '+(k==='done'?'ok':k==='jonna'?'warn':k==='nn'?'mute':k==='held'?'mute':'prog'), k==='done'?'Done':k==='nn'?'Not Needed':k==='jonna'?'Needs You':k==='held'?'Held':'In Progress'));
+    hd.appendChild(h('small','age', k==='done'||k==='nn' ? (cnDay(x.status) ? MON[cnDay(x.status).getMonth()]+' '+cnDay(x.status).getDate() : '') : (cnAge(x) ? 'waiting '+cnAge(x) : x.posted||''))); r.appendChild(hd);
+    r.appendChild(h('p','gist', cnGist(x.what)));
+    if(k==='jonna'){ const a=cnAsk(x); if(a){ const box=h('div','ask'); box.appendChild(h('b',null,'What you need to do')); box.appendChild(cnText('p',null,a)); r.appendChild(box); } }
+    const more=h('details','more'); const sm=h('summary',null,'Details'); more.appendChild(sm);
+    const dl=h('dl'); const row=(t,v)=>{ if(!v) return; dl.appendChild(h('dt',null,t)); dl.appendChild(cnText('dd',null,v)); };
+    row('What changed', x.what); row('Asked of '+(x.for||'them'), x.todo); if(k!=='jonna' && k!=='wait') row(k==='held'?'Why it’s held':'What was done', String(x.status||'').replace(/^(done|not needed)\s*/i, m=>m)); if(x.posted) row('Posted', x.posted+(x.from?' by '+x.from:''));
+    more.appendChild(dl); r.appendChild(more); return r; };
+  function paint(){
+    counts.forEach(c=>{ const on=c.dataset.k===S.view; c.classList.toggle('on', on); c.setAttribute('aria-pressed', String(on)); });
+    const pool = S.view==='jonna' ? jon : S.view==='done' ? done : S.view==='open' ? wait : wait;
+    /* the chips: systems in this view, busiest first */
+    const by={}; pool.filter(hit).forEach(x=>{ const k=sysOf(x); by[k]=(by[k]||0)+1; }); const keys=Object.keys(by).sort((a,c)=>by[c]-by[a]||a.localeCompare(c));
+    if(S.sys && !by[S.sys]) S.sys=null;
+    sel.textContent=''; const o0=h('option',null,'Every system ('+pool.filter(hit).length+')'); o0.value=''; sel.appendChild(o0);
+    keys.slice().sort((a,c)=>a.localeCompare(c)).forEach(k=>{ const o=h('option',null,k+' ('+by[k]+')'); o.value=k; if(S.sys===k) o.selected=true; sel.appendChild(o); });
+    body.textContent='';
+    const list=pool.filter(hit).filter(x=>!S.sys || sysOf(x)===S.sys);
+    /* Needs You always leads the open view, so nothing for Jonna hides below the fold */
+    if(S.view==='open'){
+      const jj=jon.filter(hit).filter(x=>!S.sys || sysOf(x)===S.sys);
+      if(jj.length){ const g=h('section','cs-n2g you'); g.appendChild(h('h3',null,'Needs You')); jj.forEach(x=>g.appendChild(card(x))); body.appendChild(g); }
+      const g=h('section','cs-n2g'); g.appendChild(h('h3',null, S.sys ? 'In Progress for '+S.sys : 'In Progress')); const srt=list.slice().sort((a,c)=>(cnDay(a.posted)||0)-(cnDay(c.posted)||0)||String(a.n).localeCompare(String(c.n)));
+      srt.forEach(x=>g.appendChild(card(x))); if(!srt.length) g.appendChild(h('p','none', S.q||S.sys ? 'No notice in progress matches.' : 'Nothing in progress: every system is caught up.')); body.appendChild(g);
+    } else {
+      const g=h('section','cs-n2g'+(S.view==='jonna'?' you':'')); g.appendChild(h('h3',null, S.view==='jonna' ? 'Needs You' : 'Done')); list.forEach(x=>g.appendChild(card(x)));
+      if(!list.length) g.appendChild(h('p','none', S.view==='jonna' ? 'Nothing needs you.' : 'Nothing matches.')); body.appendChild(g); }
+  }
+  paint();
+  b.appendChild(h('p','cs-foot','The notices live in GitHub (GitMISMO/mismo-connections, CHANGE-NOTICES.md), where every system’s Claude can reach them, and come in with each refresh. Finished ones leave this page '+CN_KEEP_DAYS+' days after they’re done'+(cleared?' ('+cleared+' so far)':'')+'; GitHub keeps them all.'));
+  return b; }
+/* Relay Requests (CN-181, Dec 5, 2026): every request sent to MBA IT for the save relay, kept on record in team-hq-data
+   data/relay-requests/ (history.json and one Word document each; the Monday relay report keeps them current). Newest
+   first, 10 a page; each opens beside the list with its intro, steps, what it enables and reaches, the code and the
+   rollback, and the Word document to download. Read only. The page reads the files through S.readBytes (the Connected
+   Systems app) or the relay's team-hq file route (Team HQ). */
+const RR={ at:0, list:null, err:null, busy:null };
+function rrBytes(path){
+  if(S.readBytes) return S.readBytes(path);
+  const r=window.__hqRelay; if(r && r.readBytes) return r.readBytes('team-hq', path);
+  return Promise.reject(new Error('This page can’t read the relay requests.')); }
+function rrLoad(){ if(RR.busy) return RR.busy; if(RR.list && Date.now()-RR.at<15*60000) return Promise.resolve(RR.list);
+  RR.busy=rrBytes('data/relay-requests/history.json').then(b=>{ const t=new TextDecoder('utf-8').decode(b); const j=JSON.parse(t); RR.list=Array.isArray(j.requests) ? j.requests : []; RR.about=j.about||''; RR.at=Date.now(); RR.err=null; return RR.list; },
+    e=>{ RR.err=e; throw e; }).finally(()=>{ RR.busy=null; }); return RR.busy; }
+const rrName=x=>x.label || (x.request && /^\d+$/.test(String(x.request)) ? 'Request '+x.request : String(x.request||x.id||'Request'));
+function rrKind(x){ const s=String(x.status||''); return x.notSent ? 'nn' : /^replaced/i.test(s) || /replaced by/i.test(s) ? 'nn' : x.deployed && x.deployed!=='None' ? 'ok' : /with mba it|sent to mba it/i.test(s) ? 'prog' : 'warn'; }
+function rrTag(x){ const k=rrKind(x); return h('span','cs-tag '+k, x.notSent ? 'Not Sent' : k==='ok' ? 'Deployed' : /replaced/i.test(String(x.status||'')) ? 'Replaced' : k==='prog' ? 'With MBA IT' : 'Waiting'); }
+function rrSteps(st){ if(!Array.isArray(st)) return []; return st.map(z=>z && (z.heading||z.title) || '').filter(Boolean); }
+function rrRb(r){ if(!r || r==='None') return 'None'; if(typeof r==='object') return (r.request!=null ? (/^\d+$/.test(String(r.request)) ? 'Request '+r.request : r.request) : '')+(r.commit ? ' (code '+r.commit+')' : ''); return String(r); }
+function rrDrawer(x){
+  let dw=document.getElementById('cs-rrdw'); if(dw) dw.remove(); const sc=h('div','cs-rrscrim'); sc.id='cs-rrsc'; const old=document.getElementById('cs-rrsc'); if(old) old.remove();
+  dw=h('aside','cs-rrdw'); dw.id='cs-rrdw'; dw.setAttribute('role','dialog'); dw.setAttribute('aria-modal','true'); dw.setAttribute('aria-label', rrName(x));
+  const close=()=>{ dw.remove(); sc.remove(); document.removeEventListener('keydown', esc, true); }; const esc=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } };
+  document.addEventListener('keydown', esc, true); sc.addEventListener('click', close);
+  const hd=h('div','hd'); const tt=h('div'); tt.appendChild(h('div','cs-k','Relay request')); tt.appendChild(h('h3',null, rrName(x)+(x.title ? ': '+x.title : ''))); const mt=h('p','mt'); mt.appendChild(rrTag(x)); if(x.date) mt.append(' '+x.date); if(x.requestedBy) mt.append(' · requested by '+x.requestedBy); tt.appendChild(mt); hd.appendChild(tt);
+  const xb=btn('x','×', close); xb.setAttribute('aria-label','Close'); hd.appendChild(xb); dw.appendChild(hd);
+  const bd=h('div','bd'); dw.appendChild(bd);
+  const sec=(t, v)=>{ if(!v) return; bd.appendChild(h('h4',null,t)); if(v instanceof Node) bd.appendChild(v); else bd.appendChild(cnText('p',null,v)); };
+  sec('Status', x.status);
+  if(!x.notSent){
+    sec('What it is', x.intro);
+    const steps=rrSteps(x.steps); if(steps.length){ const ol=h('ol'); steps.forEach(t=>ol.appendChild(h('li',null,t))); sec('The steps for MBA IT', ol); }
+    sec('What it makes possible', x.enables); sec('What it can reach', x.reaches); sec('Asks for', x.requests);
+    if(x.code) sec('Code', 'Commit '+x.code+(x.function ? ', for '+x.function : '')); sec('If it has to be undone', rrRb(x.rollback));
+    if(x.file){ const dl=btn('cs-btn pri','Download the Word Document', async ()=>{ dl.disabled=true; const was=dl.textContent; dl.textContent='Getting it…';
+        try{ const b=await rrBytes('data/relay-requests/'+x.file); const url=URL.createObjectURL(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})); const a=document.createElement('a'); a.href=url; a.download=x.file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000); }
+        catch(e){ console.error(e); toast('That document didn’t download. Try again in a moment.'); } dl.disabled=false; dl.textContent=was; });
+      const w=h('div','dl'); w.appendChild(dl); w.appendChild(h('small',null,x.file)); bd.appendChild(w); }
+  }
+  document.body.appendChild(sc); document.body.appendChild(dw); xb.focus(); }
+function relayBand(d){
+  const b=band('Save relay','Relay Requests','Every request sent to MBA IT to set up or update the save relay, the one piece every MISMO tool saves through. Jonna runs the relay (it was Perry’s until Dec 2, 2026) and sends IT its requests on Mondays. Select one for its details and its Word document.');
+  const box=h('div','cs-rrwrap'); b.appendChild(box); let page=0;
+  const paint=()=>{ box.textContent=''; const L=(RR.list||[]).slice().reverse(); const per=10, pages=Math.max(1, Math.ceil(L.length/per)); page=Math.min(page, pages-1);
+    if(!L.length){ box.appendChild(h('p','cs-n2g none','No relay requests are on record yet.')); return; }
+    const sent=L.filter(x=>rrKind(x)==='ok').length, wait=L.filter(x=>rrKind(x)==='prog'||rrKind(x)==='warn');
+    const top=h('div','cs-card cs-n2s cs-rrs'); const c=(n,l,sub,cls)=>{ const e=h('div','c '+cls); e.appendChild(h('b',null,String(n))); const t=h('span'); t.appendChild(h('strong',null,l)); t.appendChild(h('small',null,sub)); e.appendChild(t); top.appendChild(e); };
+    c(L.length,'Requests','on record','prog'); c(sent,'Deployed','put live by MBA IT','ok'); c(wait.length, wait.length ? 'With MBA IT' : 'Nothing waiting', wait.length ? rrName(wait[0]) : 'every request is done', wait.length ? 'you' : 'calm'); box.appendChild(top);
+    const list=h('div','cs-n2g'); L.slice(page*per, page*per+per).forEach(x=>{ const r=btn('cs-n2r cs-rrr '+rrKind(x), null, ()=>rrDrawer(x)); r.setAttribute('aria-haspopup','dialog');
+      const hd=h('div','hd'); hd.appendChild(h('span','rt', rrName(x))); hd.appendChild(rrTag(x)); hd.appendChild(h('small','age', [x.date, x.requestedBy].filter(Boolean).join(' · '))); r.appendChild(hd);
+      r.appendChild(h('p','gist', x.notSent ? cnGist(x.status, 170) : cnGist(x.enables || x.intro || x.summary || x.status, 170))); list.appendChild(r); }); box.appendChild(list);
+    if(pages>1){ const pg=h('div','cs-rrpg'); const pb=btn('cs-btn','Newer', ()=>{ page--; paint(); }); pb.disabled=page===0; const nb=btn('cs-btn','Older', ()=>{ page++; paint(); }); nb.disabled=page>=pages-1; pg.appendChild(pb); pg.appendChild(h('span',null,'Page '+(page+1)+' of '+pages)); pg.appendChild(nb); box.appendChild(pg); } };
+  box.appendChild(h('p','cs-n2g none','Getting the relay requests…'));
+  rrLoad().then(paint, e=>{ box.textContent=''; box.appendChild(h('p','cs-n2g none', /not found|404/i.test(String(e && (e.message||e.status))) ? 'No relay requests are on record yet.' : 'The relay requests didn’t load. They’ll show the next time this page opens.')); });
   return b; }
 /* Failures (CN-019, Nov 23, 2026): the Failure Watcher's log. Every 30 minutes it finds failed GitHub jobs across GitMISMO,
    has the owning system's Claude rerun or fix them, and copies its log (newest 100) into this record as "failures":
@@ -5621,10 +5773,10 @@ function paintTodos(d){ const wrap=P.rsWrap; if(!wrap) return; wrap.textContent=
   st.appendChild(h('p',null, doneN+' done · '+later.length+' scheduled for later, not counted yet')); sm.appendChild(st);
   const lanesAll=[...new Set(rest.filter(x=>!x.it.done).map(x=>laneOf(x.it.who)))]; const LORD=['You','Perry','MBA IT and Higher Logic','claude','Website Claude']; lanesAll.sort((a,b)=>((LORD.indexOf(a)+1)||9)-((LORD.indexOf(b)+1)||9));
   const lk=h('div','cs-lks'); const lname=l=>l==='claude' ? 'Each system’s Claude' : l==='You' ? 'Waiting on you' : l;
-  /* each tile filters Open Now to that lane; select it again for everyone. Perry's tile also counts his relay and AWS requests */
-  const rqOpen=(M.req && Array.isArray(M.req.items)) ? M.req.items.filter(x=>!x.done).length : 0; if(rqOpen && lanesAll.indexOf('Perry')<0) lanesAll.splice(Math.min(1,lanesAll.length),0,'Perry');
+  /* each tile filters Open Now to that lane; select it again for everyone. Jonna's tile (You) also counts the relay and AWS requests (CN-181) */
+  const rqOpen=(M.req && Array.isArray(M.req.items)) ? M.req.items.filter(x=>!x.done).length : 0; if(rqOpen && lanesAll.indexOf('You')<0) lanesAll.unshift('You');
   const jump=sel=>{ requestAnimationFrame(()=>{ const t=wrap.querySelector(sel); if(t) t.scrollIntoView({block:'start', behavior:reduce()?'auto':'smooth'}); }); };
-  lanesAll.forEach(l=>{ const n=rest.filter(x=>!x.it.done && laneOf(x.it.who)===l).length+(l==='Perry'?rqOpen:0); const r=btn('l'+(l==='You'?' you':'')+(P.rsLane===l?' on':''),null,()=>{ P.rsLane=P.rsLane===l?null:l; paintTodos(M.data); jump(P.rsLane==='Perry' && rqOpen ? '.cs-rqsec' : '.cs-opennow'); }); r.setAttribute('aria-pressed',String(P.rsLane===l)); r.title=P.rsLane===l?'Show everyone':'Show only '+lname(l); r.appendChild(h('b',null,String(n))); r.appendChild(h('span',null,lname(l))); lk.appendChild(r); });
+  lanesAll.forEach(l=>{ const n=rest.filter(x=>!x.it.done && laneOf(x.it.who)===l).length+(l==='You'?rqOpen:0); const r=btn('l'+(l==='You'?' you':'')+(P.rsLane===l?' on':''),null,()=>{ P.rsLane=P.rsLane===l?null:l; paintTodos(M.data); jump('.cs-opennow'); }); r.setAttribute('aria-pressed',String(P.rsLane===l)); r.title=P.rsLane===l?'Show everyone':'Show only '+lname(l); r.appendChild(h('b',null,String(n))); r.appendChild(h('span',null,lname(l))); lk.appendChild(r); });
   const sn=safe.filter(x=>!x.it.done).length; if(sn){ const r=btn('l',null,()=>jump('.cs-snsec')); r.title='Go to Safety Nets'; r.appendChild(h('b',null,String(sn))); r.appendChild(h('span',null,'Safety nets to build')); lk.appendChild(r); }
   const DS=doneSoFar(d, all, by); if(DS.length){ const r=btn('l ok',null,()=>jump('.cs-dssec')); r.title='Go to Done So Far'; r.appendChild(h('b',null,String(DS.length))); r.appendChild(h('span',null,'Done so far')); lk.appendChild(r); }
   lk.style.setProperty('--n', lk.children.length); lk.style.setProperty('--n2', Math.ceil(lk.children.length/2)); sm.appendChild(lk); wrap.appendChild(sm);
@@ -5672,7 +5824,7 @@ function doneSoFar(d, all, by){ const out=[]; const day=x=>{ const t=new Date(x)
   (Array.isArray(d.progress) ? d.progress : []).forEach(p=>{ if(by[p.sys] && p.t) out.push({sys:p.sys, t:p.t, on:day(p.on+'T12:00:00'), src:p.src||'', id:p.id}); });
   const past=t=>t.replace(/^(Add|Start|Write|Turn on|Confirm|Move|Correct|Fill out|Check|Set up|Build|Switch|Update|Remove|Ask|Make|Send|Get|Put|Give|Fix)\b/, w=>({Add:'Added',Start:'Started',Write:'Wrote','Turn on':'Turned on',Confirm:'Confirmed',Move:'Moved',Correct:'Corrected','Fill out':'Filled out',Check:'Checked','Set up':'Set up',Build:'Built',Switch:'Switched',Update:'Updated',Remove:'Removed',Ask:'Asked',Make:'Made',Send:'Sent',Get:'Got',Put:'Put',Give:'Gave',Fix:'Fixed'})[w]);
   all.filter(x=>x.it.done).forEach(x=>out.push({sys:x.sys, t:past(x.it.t), on:x.it.at?day(x.it.at):null, src:'Checked off here', id:x.it.id}));
-  ((M.req && M.req.items) || []).filter(x=>x.done && by[x.sys]).forEach(x=>out.push({sys:x.sys, t:x.t, on:x.doneOn?day(x.doneOn+'T12:00:00'):null, src:'Request for Perry', id:x.id}));
+  ((M.req && M.req.items) || []).filter(x=>x.done && by[x.sys]).forEach(x=>out.push({sys:x.sys, t:x.t, on:x.doneOn?day(x.doneOn+'T12:00:00'):null, src:'Relay or AWS request', id:x.id}));
   return out.sort((a,b)=>(b.on||0)-(a.on||0)); }
 function doneSection(d, wrap, by, tag, DS, R){ if(!DS.length) return; const fmt=x=>x ? x.toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
   const sec=h('div','cs-rsec cs-dssec'); const sh=h('div','cs-rsh'); sh.appendChild(h('h3',null,'Done So Far'));
@@ -5689,8 +5841,9 @@ function doneSection(d, wrap, by, tag, DS, R){ if(!DS.length) return; const fmt=
     if(L.length>CAP) g.appendChild(btn('cs-mini2', P0[sid] ? 'Show fewer' : '+'+(L.length-CAP)+' more', ()=>{ P0[sid]=!P0[sid]; paintTodos(M.data); }));
     box.appendChild(g); });
   if(box.children.length) sec.appendChild(box); wrap.appendChild(sec); }
-/* Requests for Perry: the save relay and AWS. Kept in their own record (systemsmap / requests) so Perry can check them off;
-   systems ask for them in the MISMO Connections Map's "Requests for Perry" table, and a refresh brings new rows in. */
+/* Relay and AWS Requests (Jonna) (was Requests for Perry until CN-181, Dec 5, 2026: Jonna runs the relay since Dec 2, 2026).
+   Kept in their own record (systemsmap / requests); systems ask for them in the MISMO Connections Map's "Relay and AWS
+   Requests (Jonna)" table, and a refresh brings new rows in. */
 const RQA={relay:'Save relay', aws:'AWS'};
 const canReq=()=>canEdit() || me()==='perry';
 function saveReq(next, msg){ const prev=M.req ? clone(M.req) : null; next.at=Date.now(); next.by=me(); M.req=next; if(M.data && !M.data.empty) paintTodos(M.data);
@@ -5700,14 +5853,14 @@ function rqDetail(t){ const w=h('div','cs-rqd'); let ul=null; String(t).split(/\
     const put=(el,txt)=>{ const m=/^([A-Z][A-Za-z ’'/&-]{1,28}):\s(.*)$/.exec(txt); if(m){ el.appendChild(h('b',null,m[1]+': ')); el.append(m[2]); } else el.textContent=txt; return el; };
     if(/^- /.test(L)){ if(!ul){ ul=h('ul'); w.appendChild(ul); } const li=h('li'); li.textContent=L.slice(2); ul.appendChild(li); } else { ul=null; w.appendChild(put(h('p'), L)); } }); return w; }
 function reqSection(d, wrap, by, tag){ const Q=(M.req && Array.isArray(M.req.items)) ? M.req.items : []; const can=canReq(); if(!Q.length && !can) return;
-  const sec=h('div','cs-rsec cs-rqsec'); const sh=h('div','cs-rsh'); sh.appendChild(h('h3',null,'Requests for Perry: Save Relay and AWS'));
-  sh.appendChild(h('span',null,'What each system needs from the save relay or MISMO’s AWS account. Perry checks them off here; a system asks for one in the MISMO Connections Map.'));
+  const sec=h('div','cs-rsec cs-rqsec'); const sh=h('div','cs-rsh'); sh.appendChild(h('h3',null,'Relay and AWS Requests (Jonna)'));
+  sh.appendChild(h('span',null,'What each system needs from the save relay or MISMO’s AWS account. Jonna runs the relay and sends MBA IT its requests on Mondays; a system asks for one in the MISMO Connections Map.'));
   const showDone=!!P.rqDone, nd=Q.filter(x=>x.done).length; if(nd) sh.appendChild(btn('cs-mini2', showDone ? 'Hide finished' : 'Show finished ('+nd+')', ()=>{ P.rqDone=!P.rqDone; paintTodos(M.data); }));
   if(can) sh.appendChild(btn('cs-mini2', P.rqAdd ? 'Cancel' : '+ Add a Request', ()=>{ P.rqAdd=!P.rqAdd; paintTodos(M.data); })); sec.appendChild(sh);
   if(P.rqAdd && can){ const f=h('div','cs-card cs-rqf'); const ar=h('select'); Object.keys(RQA).forEach(k=>ar.appendChild(new Option(RQA[k],k))); const sy=h('select'); d.systems.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>sy.appendChild(new Option(x.name,x.id)));
     const t=h('input'); t.placeholder='What’s needed'; t.maxLength=140; const dd=h('input'); dd.placeholder='Why, or any details (optional)'; dd.maxLength=400;
     const lab=(l,el)=>{ const w=h('label'); w.appendChild(h('span',null,l)); w.appendChild(el); return w; }; f.appendChild(lab('For',ar)); f.appendChild(lab('System',sy)); f.appendChild(lab('Request',t)); f.appendChild(lab('Details',dd));
-    f.appendChild(btn('cs-btn pri','Add', ()=>{ const tt=t.value.trim(); if(!tt){ t.focus(); return; } const nx=clone(M.req||{items:[]}); nx.items=nx.items||[]; nx.items.push({id:'rq'+Date.now().toString(36), area:ar.value, sys:sy.value, t:tt, d:dd.value.trim(), by:me(), on:todayISO()}); P.rqAdd=false; saveReq(nx,'Request added for Perry'); })); sec.appendChild(f); setTimeout(()=>t.focus(),0); }
+    f.appendChild(btn('cs-btn pri','Add', ()=>{ const tt=t.value.trim(); if(!tt){ t.focus(); return; } const nx=clone(M.req||{items:[]}); nx.items=nx.items||[]; nx.items.push({id:'rq'+Date.now().toString(36), area:ar.value, sys:sy.value, t:tt, d:dd.value.trim(), by:me(), on:todayISO()}); P.rqAdd=false; saveReq(nx,'Request added'); })); sec.appendChild(f); setTimeout(()=>t.focus(),0); }
   const fmt=iso=>iso ? longDate(iso) : '', sfmt=iso=>{ const x=new Date(iso+'T12:00'); return isNaN(x) ? iso : x.toLocaleDateString('en-US',{month:'short',day:'numeric'}); };
   const L0=Q.filter(x=>showDone || !x.done); const open=Q.filter(x=>!x.done), dated=open.filter(x=>x.due).sort((a,b)=>a.due.localeCompare(b.due));
   /* each count is a filter for the list under it (select it again for all); "open" shows every open request */
