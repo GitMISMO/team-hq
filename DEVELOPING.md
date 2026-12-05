@@ -337,8 +337,14 @@ the team error log, which gathers errors from everyone's screen. Its dot turns y
   the Failure Watcher. **Don't add a pop-up for a background problem; add a System Health row.**
 
 - **Daily Health Check:** `team-hq-data/.github/workflows/health.yml` runs every weekday morning, even when nobody
-  has Team HQ open: the email and calendar flows, saving, and errors in the last day. When something is wrong it
-  opens a GitHub issue in `team-hq-data` that mentions Jonna (so GitHub emails her), and closes it when all is clear.
+  has Team HQ open: the email and calendar flows, saving, and errors in the last day. Since CN-180 (Dec 5, 2026) it runs
+  every day (weekends too, so the report is never over the Failure Watcher's 36 hours) and writes
+  `team-hq-data/data/health-report.json` in the format in GitMISMO/mismo-connections README "Failure Watcher":
+  only what isn't fine (Problem = `red`, Warning = `amber`), each with a key that stays the same for the same problem
+  (`email-flow-<person>`, `calendar-flow-<person>`, `calendar-empty-<person>`, `errors-last-day`, `saving`), a note that
+  stays the same while the problem does, and `since` carried over from the last report. The Failure Watcher decides
+  whether Jonna hears about it. **It no longer opens, comments on or closes GitHub issues for Jonna, and nothing in Team
+  HQ emails her about its own health; don't add that back.** The report commit doesn't count as a save in its Saving check.
   A calendar flow is judged by its last hourly run (CN-054, Nov 27, 2026): its newest commit "Outlook availability
   for <Name>" in `team-hq-data`, since `cal-<person>.json` only changes when that calendar does. The file's own last
   change is used only for someone with no such commit. Over 26 hours since the last run is a problem.

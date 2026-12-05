@@ -4,6 +4,10 @@ Changes people would notice, newest first, one line each. Dates are Eastern time
 Every release adds its line here (see DEVELOPING.md). Behind-the-scenes work is left out unless it changes how
 Team HQ is kept safe.
 
+## December 2026
+
+- **Dec 5** — Health alerts now go to the Failure Watcher, which emails Jonna only when she needs to approve something (CN-180). The Daily Health Check runs every day and writes what it finds for the watcher instead of opening a GitHub issue for Jonna; System Health in Team HQ is unchanged.
+
 ## November 2026
 
 - **Nov 30** — Background problems now show on System Health instead of pop-ups (CN-120). The red bar that appeared across everyone's screen when an email or Outlook flow, saving or storage had trouble is gone; each problem is a Problem or Warning line on System Health with what's wrong, since when, and what fixes it, and the coloured dot on System Health in the left menu shows only for Jonna. Messages about your own changes stay, in calmer words that don't name GitHub or the save relay: "Not saved yet. Your change is kept on this computer and will save by itself", "It will save shortly, by about 2:15 PM".
