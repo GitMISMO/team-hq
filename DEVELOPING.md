@@ -136,9 +136,11 @@ have their own files in `team-hq-data`, each `{"docs":{"current":{"<part>":[...]
   same part in `systemsmap.json`. So nothing changes on screen until a writer moves, and nothing reads a missing part.
 - Jonna's Claude moves the mismo-connections jobs: on its first save a writer starts from `systemsmap.json`'s part (not the
   starting copy), saves its own file without `seed`, and keeps writing the part into `systemsmap.json` too until
-  Dec 20, 2026.
-- Team HQ's own saves keep carrying the parts into `systemsmap.json` until `PARTS_UNTIL` (Dec 20, 2026, Denver); after
-  it they leave out any part whose own file is live. Jonna's tick on To Rock Solid goes into `cstodos.json` as well once
+  Dec 20, 2026. On Dec 6, 2026 all three files were live (written by their writers, no `seed`) and `systemsmap.json`
+  carried none of the three parts: 322,897 bytes, well under the 716,800-byte line (was 724,862, CN-330).
+- Team HQ's own saves leave out of `systemsmap.json` any part whose own file is live (saved by its writer, no `seed`),
+  from the moment it is (CN-330, Dec 6, 2026; until then they waited for Dec 20). A part whose file is missing or still
+  the starting copy is still carried in `systemsmap.json`, and read from there. Jonna's tick on To Rock Solid goes into `cstodos.json` as well once
   that file is live.
 - Connected Systems (resources.mismo.org/connected-systems/) loads this `src/systems.js` with its stand-in `__S`; the extra
   listeners must keep working there (whatever its `onSnapshot` returns for these collections, the part it holds is the

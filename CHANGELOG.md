@@ -6,6 +6,7 @@ Team HQ is kept safe.
 
 ## December 2026
 
+- **Dec 6** — Connected Systems: saves no longer copy the Change Notices, Failure Log or To Rock Solid into the main record once each has its own live file, so that record stays well under the storage line (322,897 bytes; was 724,862). Every notice, failure and To Rock Solid item still shows (CN-330).
 - **Dec 6** — System Health: the Storage line now names any shared file over 70% of the 1 MB a file can hold (716,800 bytes) as a Problem, with its size; the daily check does the same for every file (CN-268). Connected Systems reads its notices, failures and To Rock Solid from their own files once each is live, falling back to the shared record (CN-294). Holiday names on the Calendar and Find a Time, and today's date on a holiday on Today, are easier to read (CN-268).
 - **Dec 6** — Connected Systems: a screen reader now reads each map box the way it looks (its name, the line under it such as "used by every app", then its status), and each step in How Work Moves is a button inside a proper numbered list (CN-245).
 - **Dec 6** — Easier to use with a keyboard or a screen reader, and easier to read: dashboard tiles, the Calendar and formatted Notes boxes are named and reachable by keyboard, weekend and holiday dates on Today and the Team Meeting step tags have stronger contrast, and links are a lighter blue in the dark look. Every change now runs an automatic accessibility scan of every page; Team HQ's data inventory (what personal data it holds and how long) is in DATA-INVENTORY.md (CN-225).

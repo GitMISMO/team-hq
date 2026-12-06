@@ -40,10 +40,10 @@ function toast(msg, undo){ const t=window.__nxToast; if(t) t(msg, undo); }
    each {"docs":{"current":{<part>:[...], at, by}}}: csnotices.json (notices; the Change Notices job), csfailures.json
    (failures; the Failure Watcher) and cstodos.json (todos, To Rock Solid; the Safety Worker, plus Jonna's own tick here).
    Team HQ reads each one and falls back to the same part in systemsmap.json while that file is missing or still the
-   starting copy (seed: true, made Dec 6, 2026, before its writer moved). Until PARTS_UNTIL, Team HQ's saves keep writing
-   the parts into systemsmap.json too, so nothing reads a missing part; after it they stop, for parts whose own file is live. */
+   starting copy (seed: true, made Dec 6, 2026, before its writer moved). Team HQ's saves leave a part out of systemsmap.json
+   as soon as its own file is live (CN-330, Dec 6, 2026: no longer waiting until Dec 20), and keep carrying it there while
+   its file is missing or still the starting copy, so nothing reads a missing part. */
 const PARTS={notices:'csnotices', failures:'csfailures', todos:'cstodos'};
-const PARTS_UNTIL=Date.parse('2026-12-20T00:00:00-07:00');
 const partLive=p=>{ const x=M.parts && M.parts[p]; return !!(x && !x.seed && Array.isArray(x[p])); };
 function useParts(b){ if(!b) return b; Object.keys(PARTS).forEach(p=>{ if(partLive(p)) b[p]=clone(M.parts[p][p]); }); return b; }
 function startParts(){ M.parts={};
@@ -65,7 +65,7 @@ function save(next, msg){ const prev=M.data && !M.data.empty ? clone(M.data) : n
   /* Jonna's tick on To Rock Solid also goes into cstodos.json once that file is live (CN-294) */
   const tw=partLive('todos') && Array.isArray(next.todos) && JSON.stringify(next.todos)!==JSON.stringify(M.parts.todos.todos) ? {todos:clone(next.todos), at:new Date().toISOString(), by:'Team HQ ('+me()+')'} : null;
   if(tw) M.parts.todos=clone(tw);
-  const out=clone(next); if(Date.now()>=PARTS_UNTIL) Object.keys(PARTS).forEach(p=>{ if(partLive(p)) delete out[p]; });
+  const out=clone(next); Object.keys(PARTS).forEach(p=>{ if(partLive(p)) delete out[p]; });
   return Promise.resolve().then(()=>Promise.all([S.db.collection('systemsmap').doc('current').set(out)].concat(tw ? [S.db.collection(PARTS.todos).doc('current').set(tw)] : []))).then(()=>{ if(msg) toast(msg, prev ? ()=>save(prev, 'Put back the way it was.') : null); }, e=>{ console.error(e); toast('That didn’t save. Try again in a moment.'); if(prev){ M.data=prev; notify(true); } }); }
 /* The Failure Watcher and the Change Notices job write "failures" and "notices" straight into this record (CN-019).
    The page never edits them, so a save here always carries the newest failures seen, and keeps the notices when
