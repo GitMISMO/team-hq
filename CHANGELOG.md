@@ -6,6 +6,7 @@ Team HQ is kept safe.
 
 ## December 2026
 
+- **Dec 6** — Connected Systems: a screen reader now reads each map box the way it looks (its name, the line under it such as "used by every app", then its status), and each step in How Work Moves is a button inside a proper numbered list (CN-245).
 - **Dec 6** — Easier to use with a keyboard or a screen reader, and easier to read: dashboard tiles, the Calendar and formatted Notes boxes are named and reachable by keyboard, weekend and holiday dates on Today and the Team Meeting step tags have stronger contrast, and links are a lighter blue in the dark look. Every change now runs an automatic accessibility scan of every page; Team HQ's data inventory (what personal data it holds and how long) is in DATA-INVENTORY.md (CN-225).
 - **Dec 5** — Connected Systems: the moving background behind the headline resizes itself whenever its size changes, so it is never a pale fog after coming back from another section (CN-215).
 - **Dec 5** — Industry Events: Find in Member 360 on Panels reads Member 360's people list in its new pieces, so every company, contact and title is there with no trimming; if the pieces can't be read or don't match, it uses the single list as before (CN-213).
