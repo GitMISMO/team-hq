@@ -259,7 +259,9 @@ const css=h('style'); css.id='mt-css'; css.textContent=`
 :root[data-theme="dark"] .mt-step .n{background:var(--sky);color:var(--navy-deep)}
 .mt-step .tx b{display:block;font-size:14px}
 .mt-step .tx small{display:block;margin-top:3px;font-size:12px;color:var(--ink-3)}
-.mt-step .tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c1);background:var(--info-soft);border-radius:3px;padding:1px 6px}
+.mt-step .tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-mid);background:var(--info-soft);border-radius:3px;padding:1px 6px}
+:root[data-theme="dark"] .mt-step .tag{color:var(--sky-soft)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .mt-step .tag{color:var(--sky-soft)} }
 .mt-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px}
 .mt-pc{display:flex;flex-direction:column;gap:10px;text-align:left;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
 .mt-pc:hover{border-color:var(--border-strong);box-shadow:var(--shadow)}

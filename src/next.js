@@ -1632,7 +1632,7 @@ function tileEditor(cfg, i, L, inEdit){
   draw(); }
 function tileShell(cfg, meta, i, L){
   const sz=sizeOf(cfg, i, L); const el=h('div','st-tile t-'+cfg.t+' sz-'+sz); el.dataset.i=i;
-  el.style.setProperty('--k', meta.k); el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-label', meta.n);
+  el.style.setProperty('--k', meta.k); el.tabIndex=0; /* a group, not a button: it holds its own buttons (CN-225, accessibility scan); Enter or Space still opens it */ el.setAttribute('role','group'); el.setAttribute('aria-label', meta.n); el.setAttribute('aria-description', 'Press Enter to open');
   if(dashEdit){ el.dataset.i=i;
     const ctl=h('div','nx-tctl');
     const cb=btn('nx-tcb', null, e=>{ e.stopPropagation(); tileEditor(cfg, i, L, true); }); cb.innerHTML='Customize · '+SZN[sz]; cb.title='Pick what this tile shows, its size and how much detail'; ctl.appendChild(cb);
@@ -2217,7 +2217,7 @@ function vCal(){
   people().filter(p=>p.id!==me()).forEach(p=>{ const on=ui.tpeople.indexOf(p.id)>=0; const b=btn('nx-chip'+(on?' on':''), null, ()=>{ const i=ui.tpeople.indexOf(p.id); if(i>=0) ui.tpeople.splice(i,1); else ui.tpeople.push(p.id); save(); paint(); }); b.appendChild(av(p.id,18)); b.appendChild(h('span',null,first(p.id))); ov.appendChild(b); });
   body.appendChild(ov);
   const startH=7, endH=18, px=Math.max(42, Math.min(80, Math.floor(((body.clientHeight||700)-150)/(endH-startH))));
-  const wrap=h('div','nx-cal'); const grid=h('div','nx-cg'); wrap.appendChild(grid);
+  const wrap=h('div','nx-cal'); wrap.tabIndex=0; wrap.setAttribute('role','region'); wrap.setAttribute('aria-label','Week calendar'); /* scrolls with the keyboard too (CN-225) */ const grid=h('div','nx-cg'); wrap.appendChild(grid);
   grid.appendChild(h('div','nx-cx'));
   D.forEach(d=>{ const hd=h('div','nx-cd'+(+d===+t0?' today':'')); hd.appendChild(h('small',null,WD[d.getDay()])); hd.appendChild(h('b',null,String(d.getDate()))); const hol=holiday(d); if(hol) hd.appendChild(h('span','hol',hol)); grid.appendChild(hd); });
   grid.appendChild(h('div','nx-cx al','All day'));

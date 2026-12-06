@@ -179,10 +179,10 @@ const css=h('style'); css.id='td-css'; css.textContent=`
 .td-day{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:4px;height:100%;font-size:11px;color:var(--ink-3)}
 .td-day .wk{position:absolute;top:4px;left:4px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
 .td-day .dn{font-weight:600}
-.td-day.we{color:color-mix(in srgb,var(--ink-3) 60%,transparent)}
+.td-day.we{color:var(--ink-3)} /* weekends are told apart by their shading; the day numbers stay readable (CN-225) */
 .td-day.now .dn{background:var(--navy);color:#fff;border-radius:4px;padding:0 5px}
 :root[data-theme="dark"] .td-day.now .dn{background:var(--sky);color:var(--navy-deep)}
-.td-day.hol .dn{color:var(--warn)}
+.td-day.hol .dn{color:color-mix(in srgb,var(--warn) 82%,var(--ink))} /* a touch toward the text color so it reads at 4.5 to 1 (CN-225) */
 .td-bg{grid-row:1;align-self:stretch;height:100%;min-height:34px;border-left:1px solid transparent}
 .td-bg.we{background:color-mix(in srgb,var(--surface-3) 70%,transparent)}
 .td-bg.hol{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--warn) 18%,transparent) 5px 6px)}

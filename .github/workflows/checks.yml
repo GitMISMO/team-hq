@@ -4,7 +4,8 @@
 # every source file parses, the source builds the newest version exactly, and the change log is here.
 # Then tools/back.test.mjs checks the browser's Back button in headless Chrome on made-up records (CN-033),
 # and tools/ratelimit.test.mjs checks the read timings and that a save hitting GitHub's hourly limit is kept and saved after (CN-117).
-# and tools/health.test.mjs checks a background problem shows on System Health, not as a pop-up (CN-120).
+# and tools/health.test.mjs checks a background problem shows on System Health, not as a pop-up (CN-120),
+# and tools/a11y.test.mjs scans every page, Help and a panel, light and dark, for accessibility problems (CN-225).
 # A failed check emails whoever made the change (GitHub's own notice).
 name: Team HQ Checks
 on:
@@ -33,7 +34,7 @@ jobs:
         run: node tools/check.mjs
       - name: The browser's Back button (tools/back.test.mjs, CN-033)
         run: |
-          npm i --no-save --no-package-lock playwright-core@1.63.0
+          npm i --no-save --no-package-lock playwright-core@1.63.0 axe-core@4.10.3
           node tools/back.test.mjs
       - name: MyMISMO's team area is gone from Team HQ (tools/mymismo.test.mjs, CN-062)
         run: node tools/mymismo.test.mjs
@@ -41,3 +42,5 @@ jobs:
         run: node tools/ratelimit.test.mjs
       - name: No pop-ups about background problems (tools/health.test.mjs, CN-120)
         run: node tools/health.test.mjs
+      - name: Accessibility scan of every page (tools/a11y.test.mjs, CN-225)
+        run: node tools/a11y.test.mjs

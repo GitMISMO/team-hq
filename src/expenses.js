@@ -247,7 +247,7 @@ function rtText(v){ const s=String(v||''); if(!looksHTML(s)) return s;
   const d=new DOMParser().parseFromString('<div>'+safeHTML(s)+'</div>','text/html').body.firstChild;
   d.querySelectorAll('br').forEach(b=>b.replaceWith('\n')); d.querySelectorAll('div,p,li').forEach(b=>b.append('\n'));
   return d.textContent.replace(/\n{3,}/g,'\n\n').trim(); }
-function rtEditor(val, ph){ const w=h('div','x2-rt'), ed=h('div','x2-rtx'); ed.contentEditable='true'; ed.setAttribute('role','textbox'); ed.setAttribute('aria-multiline','true');
+function rtEditor(val, ph){ const w=h('div','x2-rt'), ed=h('div','x2-rtx'); ed.contentEditable='true'; ed.setAttribute('role','textbox'); ed.setAttribute('aria-multiline','true'); ed.setAttribute('aria-label', ph||'Notes');
   if(ph) ed.dataset.ph=ph; ed.innerHTML=safeHTML(val); w.appendChild(ed);
   Object.defineProperty(w, 'value', {get:()=>{ if(!ed.textContent.trim()) return ''; return looksHTML(ed.innerHTML) ? safeHTML(ed.innerHTML) : ed.textContent; }, set:v=>{ ed.innerHTML=safeHTML(v); }});
   ed.addEventListener('input', ()=>w.dispatchEvent(new Event('input', {bubbles:true})));

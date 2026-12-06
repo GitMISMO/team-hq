@@ -5221,7 +5221,10 @@ $('#sheet').addEventListener('mousedown', e=>{ if(e.target.id==='sheet') closeSh
 /* ============ field builders ============ */
 function field(parent, label, node, wide){
   /* a formatted Notes box is not put inside a <label>: a click in it would press its first button */
-  const f=el(node && node.classList && (node.classList.contains('rte') || node.classList.contains('parted'))? 'div' : 'label','f'+(wide?' '+wide:'')); f.appendChild(el('span',null,label)); f.appendChild(node); parent.appendChild(f); return node;
+  const f=el(node && node.classList && (node.classList.contains('rte') || node.classList.contains('parted'))? 'div' : 'label','f'+(wide?' '+wide:'')); f.appendChild(el('span',null,label)); f.appendChild(node); parent.appendChild(f);
+  /* a formatted box isn't inside a <label>, so it takes the field's name for screen readers (CN-225) */
+  if(f.tagName==='DIV' && node.querySelector){ const tb=node.querySelector('[role=textbox]'); if(tb) tb.setAttribute('aria-label', label); }
+  return node;
 }
 function sel(opts, val, blank){
   const s=el('select');
@@ -9757,6 +9760,7 @@ function rtEditor(val, ph, rows){
   const bar=el('div','rtbar'); bar.setAttribute('role','toolbar'); bar.setAttribute('aria-label','Formatting');
   const ed=el('div','rtx'); ed.contentEditable='true'; ed.setAttribute('role','textbox'); ed.setAttribute('aria-multiline','true');
   if(ph) ed.dataset.ph=ph;
+  ed.setAttribute('aria-label', ph||'Notes');
   ed.style.minHeight=Math.max(3, rows||3)*22+16+'px';
   ed.innerHTML=rtHTML(val);
   let last=null;
