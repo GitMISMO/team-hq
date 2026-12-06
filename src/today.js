@@ -183,6 +183,7 @@ const css=h('style'); css.id='td-css'; css.textContent=`
 .td-day.now .dn{background:var(--navy);color:#fff;border-radius:4px;padding:0 5px}
 :root[data-theme="dark"] .td-day.now .dn{background:var(--sky);color:var(--navy-deep)}
 .td-day.hol .dn{color:color-mix(in srgb,var(--warn) 82%,var(--ink))} /* a touch toward the text color so it reads at 4.5 to 1 (CN-225) */
+.td-day.now.hol .dn{color:#fff}:root[data-theme="dark"] .td-day.now.hol .dn{color:var(--navy-deep)} /* today on a holiday keeps today's colors (CN-268) */
 .td-bg{grid-row:1;align-self:stretch;height:100%;min-height:34px;border-left:1px solid transparent}
 .td-bg.we{background:color-mix(in srgb,var(--surface-3) 70%,transparent)}
 .td-bg.hol{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--warn) 18%,transparent) 5px 6px)}

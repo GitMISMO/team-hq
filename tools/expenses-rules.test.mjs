@@ -1,5 +1,6 @@
 // Tests for the rules in src/expenses.js (the part between /*LOGIC>*/ and /*<LOGIC*/), on made-up records.
 // Run: node tools/expenses-rules.test.mjs
+import './test-clock.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 

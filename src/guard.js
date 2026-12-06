@@ -150,13 +150,16 @@ window.__HQ_BUILD=BUILD;
     if(n && st.lastError) return row('save','Saving','warn', n+' change'+(n>1?'s are':' is')+' being tried again'+(R.why && R.why() ? ' ('+R.why()+')' : '')+'.');
     return row('save','Saving','ok', n ? n+' change'+(n>1?'s':'')+' saving now.' : 'Every change is saved.'); }
   function chkStorage(){ var R=window.__hqRelay; if(!R) return row('store','Storage','off','Not loaded yet.');
-    var cap=940000, F=R.files||{}, sizes=[];
-    Object.keys(F).forEach(function(k){ var f=F[k]; if(!f.loaded || !f.server || f.proj!=='team-hq') return; var n=0; try{ n=JSON.stringify(f.server).length; }catch(e){} sizes.push({name:f.name||k, n:n, pct:Math.round(n*100/cap)}); });
-    sizes.sort(function(a,b){ return b.n-a.n; }); var top=sizes.slice(0,4), w=top[0];
-    var lvl=!w ? 'ok' : w.pct>=90 ? 'bad' : w.pct>=70 ? 'warn' : 'ok';
-    var bars='<div class="hh-bars">'+top.map(function(s){ return '<div><span>'+esc(nice(s.name))+'</span><span>'+s.pct+'%</span><i><s class="'+(s.pct>=90?'bad':s.pct>=70?'warn':'')+'" style="width:'+Math.max(1,Math.min(100,s.pct))+'%"></s></i></div>'; }).join('')+'</div>';
-    var line=!w ? 'Nothing loaded yet.' : lvl==='bad' ? nice(w.name)+' is '+w.pct+'% full. Tell Perry before it reaches 100%: saves to it would stop.'
-      : lvl==='warn' ? nice(w.name)+' is '+w.pct+'% full. Plenty for now; the new database removes this limit.' : 'Every shared file has room. The fullest is '+w.pct+'% full.';
+    /* Storage watch (CN-268, Dec 6, 2026): every file is measured in bytes against the save relay's 1 MB limit
+       (1,024,000 bytes); over 70% (716,800 bytes) is a Problem naming the file and its size. The Daily Health Check
+       (team-hq-data tools/health.mjs) checks every file the same way, whether or not anyone has it open. */
+    var cap=1024000, LIM=716800, F=R.files||{}, sizes=[], enc=window.TextEncoder ? new TextEncoder() : null;
+    Object.keys(F).forEach(function(k){ var f=F[k]; if(!f.loaded || !f.server || f.proj!=='team-hq') return; var n=0; try{ var t=JSON.stringify(f.server); n=enc ? enc.encode(t).length : t.length; }catch(e){} sizes.push({name:f.name||k, n:n, pct:Math.round(n*100/cap)}); });
+    sizes.sort(function(a,b){ return b.n-a.n; }); var top=sizes.slice(0,4), w=top[0], over=sizes.filter(function(s){ return s.n>LIM; });
+    var lvl=!w ? 'ok' : over.length ? 'bad' : w.pct>=60 ? 'warn' : 'ok';
+    var bars='<div class="hh-bars">'+top.map(function(s){ return '<div><span>'+esc(nice(s.name))+'</span><span>'+s.pct+'%</span><i><s class="'+(s.n>LIM?'bad':s.pct>=60?'warn':'')+'" style="width:'+Math.max(1,Math.min(100,s.pct))+'%"></s></i></div>'; }).join('')+'</div>';
+    var line=!w ? 'Nothing loaded yet.' : lvl==='bad' ? over.map(function(s){ return nice(s.name)+' ('+s.name+'.json) is '+s.n.toLocaleString('en-US')+' bytes'; }).join('; ')+', over 70% of the 1 MB a shared file can hold (716,800 bytes). Its biggest parts need moving to their own file before it fills; the Daily Health Check reports it too.'
+      : lvl==='warn' ? nice(w.name)+' is '+w.pct+'% full. Plenty for now; at 70% it shows here as a Problem.' : 'Every shared file has room. The fullest is '+w.pct+'% full.';
     return row('store','Storage',lvl,line,[],bars); }
   var mailRows=null, mailAt=0;
   function chkEmail(force){ var R=window.__hqRelay, me=S().me; if(!R || !R.readOther || !me) return Promise.resolve([]);

@@ -36,10 +36,25 @@ function fallbackCopy(t){ const a=document.createElement('textarea'); a.value=t;
 function toast(msg, undo){ const t=window.__nxToast; if(t) t(msg, undo); }
 
 /* ---------- the data: one private record, read after sign-in ---------- */
-function start(){ if(M.sub || !S.db || !S.db.collection) return; M.sub=true;
+/* One writer per shared file (CN-294, Dec 6, 2026). The parts other jobs write live in their own files in team-hq-data,
+   each {"docs":{"current":{<part>:[...], at, by}}}: csnotices.json (notices; the Change Notices job), csfailures.json
+   (failures; the Failure Watcher) and cstodos.json (todos, To Rock Solid; the Safety Worker, plus Jonna's own tick here).
+   Team HQ reads each one and falls back to the same part in systemsmap.json while that file is missing or still the
+   starting copy (seed: true, made Dec 6, 2026, before its writer moved). Until PARTS_UNTIL, Team HQ's saves keep writing
+   the parts into systemsmap.json too, so nothing reads a missing part; after it they stop, for parts whose own file is live. */
+const PARTS={notices:'csnotices', failures:'csfailures', todos:'cstodos'};
+const PARTS_UNTIL=Date.parse('2026-12-20T00:00:00-07:00');
+const partLive=p=>{ const x=M.parts && M.parts[p]; return !!(x && !x.seed && Array.isArray(x[p])); };
+function useParts(b){ if(!b) return b; Object.keys(PARTS).forEach(p=>{ if(partLive(p)) b[p]=clone(M.parts[p][p]); }); return b; }
+function startParts(){ M.parts={};
+  Object.keys(PARTS).forEach(p=>{ try{ S.db.collection(PARTS[p]).onSnapshot(snap=>{ const d=(snap && snap.docs ? snap.docs : []).find(x=>x.id==='current'); let v=null; try{ v=d ? JSON.parse(JSON.stringify(d.data()||{})) : null; }catch(e){ v=null; }
+    const was=JSON.stringify(M.parts[p]||null); M.parts[p]=v; if(JSON.stringify(v)===was || !partLive(p)) return;
+    if(p==='failures') M.fail=clone(v.failures);
+    if(M.data && !M.data.empty){ M.data[p]=clone(v[p]); notify(false); } }, ()=>{}); }catch(e){} }); }
+function start(){ if(M.sub || !S.db || !S.db.collection) return; M.sub=true; startParts();
   try{ S.db.collection('systemsmap').onSnapshot(snap=>{ const rq=(snap && snap.docs ? snap.docs : []).find(x=>x.id==='requests'); if(rq){ let r=null; try{ r=JSON.parse(JSON.stringify(rq.data()||{})); }catch(e){} if(r && (!M.req || r.at!==M.req.at)){ M.req=r; if(M.data && !M.data.empty && P.rsWrap && P.rsWrap.isConnected) paintTodos(M.data); } }
       const d=(snap && snap.docs ? snap.docs : []).find(x=>x.id==='current'); let b=null; try{ b=d ? JSON.parse(JSON.stringify(d.data()||{})) : null; }catch(e){ b=null; }
-      if(b && Array.isArray(b.failures)) M.fail=b.failures; /* the Failure Watcher's log: always the newest copy seen, whoever saved it (CN-019) */
+      useParts(b); if(b && Array.isArray(b.failures)) M.fail=b.failures; /* the Failure Watcher's log: always the newest copy seen, whoever saved it (CN-019) */
       if(b && Array.isArray(b.systems)){ if(M.data && !M.data.empty && b.at && b.at===M.data.at) return; /* our own save coming back */ fix(b); M.data=b; } else if(!M.data) M.data={empty:true}; else return;
       notify(false); }, e=>{ M.err=e; if(!M.data){ M.data={empty:true}; notify(false); } }); }catch(e){ M.err=e; } }
 function fix(d){ d.areas=d.areas||{}; d.connections=d.connections||[]; d.protection=d.protection||[]; d.replaced=d.replaced||[]; d.automations=d.automations||[]; d.archived=d.archived||{systems:[],connections:[]};
@@ -47,12 +62,16 @@ function fix(d){ d.areas=d.areas||{}; d.connections=d.connections||[]; d.protect
 function save(next, msg){ const prev=M.data && !M.data.empty ? clone(M.data) : null;
   keepFeeds(next);
   next.asOf=todayISO(); next.by=me(); next.at=Date.now(); fix(next); M.data=next; M.mine=next.at; notify(true);
-  return Promise.resolve().then(()=>S.db.collection('systemsmap').doc('current').set(next)).then(()=>{ if(msg) toast(msg, prev ? ()=>save(prev, 'Put back the way it was.') : null); }, e=>{ console.error(e); toast('That didn’t save. Try again in a moment.'); if(prev){ M.data=prev; notify(true); } }); }
+  /* Jonna's tick on To Rock Solid also goes into cstodos.json once that file is live (CN-294) */
+  const tw=partLive('todos') && Array.isArray(next.todos) && JSON.stringify(next.todos)!==JSON.stringify(M.parts.todos.todos) ? {todos:clone(next.todos), at:new Date().toISOString(), by:'Team HQ ('+me()+')'} : null;
+  if(tw) M.parts.todos=clone(tw);
+  const out=clone(next); if(Date.now()>=PARTS_UNTIL) Object.keys(PARTS).forEach(p=>{ if(partLive(p)) delete out[p]; });
+  return Promise.resolve().then(()=>Promise.all([S.db.collection('systemsmap').doc('current').set(out)].concat(tw ? [S.db.collection(PARTS.todos).doc('current').set(tw)] : []))).then(()=>{ if(msg) toast(msg, prev ? ()=>save(prev, 'Put back the way it was.') : null); }, e=>{ console.error(e); toast('That didn’t save. Try again in a moment.'); if(prev){ M.data=prev; notify(true); } }); }
 /* The Failure Watcher and the Change Notices job write "failures" and "notices" straight into this record (CN-019).
    The page never edits them, so a save here always carries the newest failures seen, and keeps the notices when
    what's being saved has none (an undo or a refresh from the Connections Map). */
 function keepFeeds(next){ if(Array.isArray(M.fail)) next.failures=clone(M.fail); else if(!Array.isArray(next.failures) && M.data && Array.isArray(M.data.failures)) next.failures=clone(M.data.failures);
-  if(!Array.isArray(next.notices) && M.data && Array.isArray(M.data.notices)) next.notices=clone(M.data.notices); }
+  if(partLive('notices')) next.notices=clone(M.parts.notices.notices); else if(!Array.isArray(next.notices) && M.data && Array.isArray(M.data.notices)) next.notices=clone(M.data.notices); }
 /* own saves redraw right away; changes from elsewhere wait while you're typing in a form */
 function notify(force){ if(P.el && P.el.isConnected && (force || !document.querySelector('.cs .cs-f :focus'))) draw(); M.listeners.forEach(f=>{ try{ f(); }catch(e){ console.error(e); } }); }
 /* Team HQ's Claude uses this to load a refresh from the Connections Map (it keeps the layout of systems already placed). */

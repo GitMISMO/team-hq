@@ -7,6 +7,7 @@
 // answer 200 with made-up reports and trivia, and checks Team HQ ignores them: it never calls those routes, there is no
 // MyMISMO menu item, My Dashboard and On Your Plate say nothing about attendee reports, an old ?page=reports link opens
 // My Dashboard, and the MyMISMO tile is still in + Add a Tile. No page errors. Exit code 1 if anything fails.
+import { clockOn } from './test-clock.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -39,7 +40,7 @@ const fail = m => { failed++; console.log('::error::' + m); };
 const expect = (c, m, why) => c ? pass(m) : fail(m + (why ? ' (' + why + ')' : ''));
 
 async function open(query) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await clockOn(page);
   const errs = [], calls = [];
   await page.addInitScript(() => { try { localStorage.setItem('tools:team-hq:hq.tour.kelly', 'done'); } catch (e) {} });
   page.on('pageerror', e => errs.push(e.message));

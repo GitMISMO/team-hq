@@ -10,6 +10,7 @@
 //   - the coloured dot on System Health in the left menu shows only for Jonna;
 //   - no page errors.
 // Exit code 1 if anything fails.
+import { clockOn } from './test-clock.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -40,7 +41,7 @@ async function as(id, name) {
     tasks: { docs: { t1: { id: 't1', t: 'Sample task', o: id, d: [], r: '', w: '', s: 'Not Started', p: 'Normal', due: '', notes: '', rail: 0, ord: 10, at: 1 } } },
     ['mail-' + id]: { at: new Date(Date.now() - 3 * 3600e3).toISOString(), msgs: [] },
   };
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await clockOn(page);
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.addInitScript(k => { try { localStorage.setItem('tools:team-hq:hq.tour.' + k, 'done'); } catch (e) {} }, id);

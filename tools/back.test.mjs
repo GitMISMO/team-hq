@@ -9,6 +9,7 @@
 // (Inbox, My Tasks) do the same; a record's panel is closed by Back and the page stays; a panel closed
 // with its × leaves no extra step, so Back goes straight to the page before; no page errors.
 // Exit code 1 if anything fails.
+import { clockOn } from './test-clock.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -37,7 +38,7 @@ for (const o of [{ channel: 'chrome' }, { executablePath: process.env.CHROME || 
 }
 if (!browser) { console.log('::error::No Chrome to run the browser check in.'); process.exit(1); }
 
-const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await clockOn(page);
 const errs = [];
 /* the first-visit tour would cover the page */
 await page.addInitScript(() => { try { localStorage.setItem('tools:team-hq:hq.tour.kelly', 'done'); } catch (e) {} });

@@ -97,6 +97,53 @@ goes live:
 `tools/back.test.mjs` (also in Team HQ Checks) is the first browser test on made-up records that runs on GitHub:
 the browser's Back button (see below). `tools/mymismo.test.mjs` (also in Team HQ Checks, CN-062) opens the newest version the same way with MyMISMO's staff routes answering 200 with made-up reports and trivia, and checks Team HQ leaves them alone: it never calls them, there is no MyMISMO menu item, My Dashboard and On Your Plate say nothing about attendee reports, an old `?page=reports` link opens My Dashboard, and the MyMISMO tile is still in + Add a Tile: `node tools/mymismo.test.mjs` after the same `npm i`. Run Check in the Test Copy is the browser check on every page and tile. `tools/ratelimit.test.mjs` (also in Team HQ Checks, CN-117) opens the newest version the same way with a pretend clock and checks the read timings, that a hidden tab reads nothing and catches up once, and that a save answered with a forced 429 is kept, nothing is asked of the relay for 5 minutes, and the save goes out by itself after: `node tools/ratelimit.test.mjs` after the same `npm i`. `tools/health.test.mjs` (also in Team HQ Checks, CN-120) opens the newest version the same way, as Kelly and as Jonna, with their email flow last run 3 hours ago, and checks nothing about it pops up, System Health lists it as a Problem with since when and what fixes it, and the System Health dot shows only for Jonna: `node tools/health.test.mjs` after the same `npm i`. `tools/a11y.test.mjs` (also in Team HQ Checks, CN-225, Dec 6, 2026) opens the newest version the same way, in the light look and the dark look, and scans every page in the left menu, Help and the New Task panel with axe-core (WCAG 2.1 A and AA: labels and names, colour contrast, keyboard use) and fails on any problem: `npm i --no-save --no-package-lock playwright-core@1.63.0 axe-core@4.10.3 && node tools/a11y.test.mjs`. A new page in the left menu is scanned with no change to the test; a new panel or pop-up should be added to it. Things it made us fix: dashboard tiles are `role="group"` (they hold their own buttons; Enter or Space still opens them), the Calendar's scroll area takes keyboard focus, formatted Notes boxes take their field's name, weekend and holiday day numbers on Today and the Team Meeting step tags are dark enough, and links (`a` with no class, the Today callout's `.lk`) use the lighter blue in the dark look (`src/design.js`).
 
+**Tests never depend on the date (CN-268, Dec 6, 2026).** Every test imports `tools/test-clock.mjs` first and calls
+`clockOn(page)` on each page it opens. Without `TEST_NOW` nothing changes; with `TEST_NOW=<ISO time>` the test's own Node
+clock and every page run as if it were that moment. A test that drives the clock itself uses `clockOn(page, {always: true})`
+instead of `page.clock.install()`. Build sample dates from `Date.now()` or fixed dates, never from "this month".
+`node tools/date-proof.mjs` (after the same `npm i`) runs every test at the last day of this month, the last day of next
+month and Dec 31, at 11:30 PM; run it after changing a test or anything that reads today's date (it isn't in every
+change's checks, since it runs each test up to three more times). Its first run found two real problems, both now fixed:
+holiday names on the Calendar and Find a Time (light look `--warn` is `#936612` in `src/design.js`) and today's day
+number on a holiday on Today (`src/today.js`).
+
+## Storage Watch (CN-268, Dec 6, 2026)
+
+No saved file may reach the save relay's 1 MB limit by surprise. System Health's Storage line (`chkStorage` in
+`src/guard.js`) measures each Team HQ file a page has open in bytes; over 70% of 1 MB (716,800 bytes) is a Problem
+naming the file and its size (60% is a Warning). The Daily Health Check (`team-hq-data` `tools/health.mjs`) checks every
+file under `data/` the same way whether anyone has it open, adds a red `storage-<file>` problem to
+`data/health-report.json` and fails its run after saving the report, so the Failure Watcher picks it up. Never a banner,
+an email or an issue. On Dec 6, 2026 `data/systemsmap.json` was 742,965 bytes, over the line; see the next section.
+Team HQ's own logs don't only grow: `history.json` (90 days) and `trash.json` (30 days) are rebuilt from the save history
+each hour, so nothing is lost when old entries leave them. The feeds that do grow are written by Jonna's flows
+(`eventmail.json` 83 KB, `expinbox.json` 12 KB on Dec 6, 2026) and are far from the line; the storage watch will say
+when one needs rolling into a file per month.
+
+## One Writer per Shared File (CN-294, Dec 6, 2026)
+
+`data/systemsmap.json` was saved by many writers and two saves at once turned one away. The parts other jobs write now
+have their own files in `team-hq-data`, each `{"docs":{"current":{"<part>":[...], "at":"<ISO time>", "by":"<writer>"}}}`:
+
+| File (collection) | Part | Writer |
+| --- | --- | --- |
+| `data/csnotices.json` (`csnotices`) | `notices` | mismo-connections' Change Notices job |
+| `data/csfailures.json` (`csfailures`) | `failures` (newest 100) | the Failure Watcher's Log and Email step |
+| `data/cstodos.json` (`cstodos`) | `todos` (To Rock Solid) | the Safety Worker; Jonna's own tick in Team HQ also lands here |
+
+- Each was made on Dec 6, 2026 as a starting copy with `"seed": true`. `src/systems.js` (`PARTS`, `startParts`,
+  `useParts`, `partLive`) listens to all three and uses a file once it has its part and no `seed`; until then it uses the
+  same part in `systemsmap.json`. So nothing changes on screen until a writer moves, and nothing reads a missing part.
+- Jonna's Claude moves the mismo-connections jobs: on its first save a writer starts from `systemsmap.json`'s part (not the
+  starting copy), saves its own file without `seed`, and keeps writing the part into `systemsmap.json` too until
+  Dec 20, 2026.
+- Team HQ's own saves keep carrying the parts into `systemsmap.json` until `PARTS_UNTIL` (Dec 20, 2026, Denver); after
+  it they leave out any part whose own file is live. Jonna's tick on To Rock Solid goes into `cstodos.json` as well once
+  that file is live.
+- Connected Systems (resources.mismo.org/connected-systems/) loads this `src/systems.js` with its stand-in `__S`; the extra
+  listeners must keep working there (whatever its `onSnapshot` returns for these collections, the part it holds is the
+  same).
+
 ## Personal Data (CN-225, Dec 6, 2026)
 
 `DATA-INVENTORY.md` lists what personal data Team HQ holds, in which files, what counts as activity here, how long it

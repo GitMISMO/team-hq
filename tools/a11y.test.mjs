@@ -9,6 +9,7 @@
 // scroll areas reachable by keyboard), and the rest of that set. Any problem fails the check, with the rule, the
 // page and the first few places it was found. Page errors fail it too.
 // Exit code 1 if anything fails.
+import { clockOn } from './test-clock.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -41,7 +42,7 @@ const pass = m => console.log('ok   ' + m);
 const fail = m => { failed++; console.log('::error::' + m); };
 
 async function look(scheme) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: scheme });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: scheme }); await clockOn(page);
   const errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.addInitScript(() => { try { localStorage.setItem('tools:team-hq:hq.tour.kelly', 'done'); } catch (e) {} });

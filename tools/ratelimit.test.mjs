@@ -13,6 +13,7 @@
 //   - once the pause ends, the kept save goes out by itself and reads start again;
 //   - no page errors.
 // Exit code 1 if anything fails.
+import { clockOn } from './test-clock.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -39,7 +40,7 @@ if (!browser) { console.log('::error::No Chrome to run the browser check in.'); 
 
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errs = [];
-await page.clock.install();
+await clockOn(page, { always: true });
 await page.addInitScript(() => { try { localStorage.setItem('tools:team-hq:hq.tour.kelly', 'done'); } catch (e) {} });
 page.on('pageerror', e => errs.push(e.message));
 

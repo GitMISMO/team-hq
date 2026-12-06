@@ -9,8 +9,10 @@
 if(window.__hqDesign && window.__hqDesign.destroy) window.__hqDesign.destroy();
 const css=document.createElement('style'); css.id='hq-design';
 css.textContent=`
-@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --ink-3:#56708a } }
-:root[data-theme="light"]{ --ink-3:#56708a }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --ink-3:#56708a; --warn:#936612 } }
+:root[data-theme="light"]{ --ink-3:#56708a; --warn:#936612 }
+/* --warn (holiday names on the Calendar and Find a Time) a shade darker in the light look so it reads at 4.5 to 1
+   (CN-268, Dec 6, 2026: found by running the accessibility scan with the clock at Dec 31, Winter Break) */
 /* links readable at 4.5 to 1 or better (CN-225): navy on the light blue callouts, the lighter blue in the dark look
    (the page's own styles can load after these, so each rule here is just strong enough to win over theirs) */
 :root .callout .lk, :root .callout a:not([class]){ color:var(--navy-mid) }
