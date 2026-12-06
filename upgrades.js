@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261205i';
+var BUILD='20261206a';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -3912,10 +3912,10 @@ const css=h('style'); css.id='td-css'; css.textContent=`
 .td-day{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:4px;height:100%;font-size:11px;color:var(--ink-3)}
 .td-day .wk{position:absolute;top:4px;left:4px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
 .td-day .dn{font-weight:600}
-.td-day.we{color:color-mix(in srgb,var(--ink-3) 60%,transparent)}
+.td-day.we{color:var(--ink-3)} /* weekends are told apart by their shading; the day numbers stay readable (CN-225) */
 .td-day.now .dn{background:var(--navy);color:#fff;border-radius:4px;padding:0 5px}
 :root[data-theme="dark"] .td-day.now .dn{background:var(--sky);color:var(--navy-deep)}
-.td-day.hol .dn{color:var(--warn)}
+.td-day.hol .dn{color:color-mix(in srgb,var(--warn) 82%,var(--ink))} /* a touch toward the text color so it reads at 4.5 to 1 (CN-225) */
 .td-bg{grid-row:1;align-self:stretch;height:100%;min-height:34px;border-left:1px solid transparent}
 .td-bg.we{background:color-mix(in srgb,var(--surface-3) 70%,transparent)}
 .td-bg.hol{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--warn) 18%,transparent) 5px 6px)}
@@ -4280,7 +4280,9 @@ const css=h('style'); css.id='mt-css'; css.textContent=`
 :root[data-theme="dark"] .mt-step .n{background:var(--sky);color:var(--navy-deep)}
 .mt-step .tx b{display:block;font-size:14px}
 .mt-step .tx small{display:block;margin-top:3px;font-size:12px;color:var(--ink-3)}
-.mt-step .tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c1);background:var(--info-soft);border-radius:3px;padding:1px 6px}
+.mt-step .tag{position:absolute;top:8px;right:8px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--navy-mid);background:var(--info-soft);border-radius:3px;padding:1px 6px}
+:root[data-theme="dark"] .mt-step .tag{color:var(--sky-soft)}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .mt-step .tag{color:var(--sky-soft)} }
 .mt-pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:10px}
 .mt-pc{display:flex;flex-direction:column;gap:10px;text-align:left;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font:inherit;color:var(--ink);cursor:pointer}
 .mt-pc:hover{border-color:var(--border-strong);box-shadow:var(--shadow)}
@@ -8845,7 +8847,7 @@ function tileEditor(cfg, i, L, inEdit){
   draw(); }
 function tileShell(cfg, meta, i, L){
   const sz=sizeOf(cfg, i, L); const el=h('div','st-tile t-'+cfg.t+' sz-'+sz); el.dataset.i=i;
-  el.style.setProperty('--k', meta.k); el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-label', meta.n);
+  el.style.setProperty('--k', meta.k); el.tabIndex=0; /* a group, not a button: it holds its own buttons (CN-225, accessibility scan); Enter or Space still opens it */ el.setAttribute('role','group'); el.setAttribute('aria-label', meta.n); el.setAttribute('aria-description', 'Press Enter to open');
   if(dashEdit){ el.dataset.i=i;
     const ctl=h('div','nx-tctl');
     const cb=btn('nx-tcb', null, e=>{ e.stopPropagation(); tileEditor(cfg, i, L, true); }); cb.innerHTML='Customize · '+SZN[sz]; cb.title='Pick what this tile shows, its size and how much detail'; ctl.appendChild(cb);
@@ -9430,7 +9432,7 @@ function vCal(){
   people().filter(p=>p.id!==me()).forEach(p=>{ const on=ui.tpeople.indexOf(p.id)>=0; const b=btn('nx-chip'+(on?' on':''), null, ()=>{ const i=ui.tpeople.indexOf(p.id); if(i>=0) ui.tpeople.splice(i,1); else ui.tpeople.push(p.id); save(); paint(); }); b.appendChild(av(p.id,18)); b.appendChild(h('span',null,first(p.id))); ov.appendChild(b); });
   body.appendChild(ov);
   const startH=7, endH=18, px=Math.max(42, Math.min(80, Math.floor(((body.clientHeight||700)-150)/(endH-startH))));
-  const wrap=h('div','nx-cal'); const grid=h('div','nx-cg'); wrap.appendChild(grid);
+  const wrap=h('div','nx-cal'); wrap.tabIndex=0; wrap.setAttribute('role','region'); wrap.setAttribute('aria-label','Week calendar'); /* scrolls with the keyboard too (CN-225) */ const grid=h('div','nx-cg'); wrap.appendChild(grid);
   grid.appendChild(h('div','nx-cx'));
   D.forEach(d=>{ const hd=h('div','nx-cd'+(+d===+t0?' today':'')); hd.appendChild(h('small',null,WD[d.getDay()])); hd.appendChild(h('b',null,String(d.getDate()))); const hol=holiday(d); if(hol) hd.appendChild(h('span','hol',hol)); grid.appendChild(hd); });
   grid.appendChild(h('div','nx-cx al','All day'));
@@ -10695,7 +10697,7 @@ function rtText(v){ const s=String(v||''); if(!looksHTML(s)) return s;
   const d=new DOMParser().parseFromString('<div>'+safeHTML(s)+'</div>','text/html').body.firstChild;
   d.querySelectorAll('br').forEach(b=>b.replaceWith('\n')); d.querySelectorAll('div,p,li').forEach(b=>b.append('\n'));
   return d.textContent.replace(/\n{3,}/g,'\n\n').trim(); }
-function rtEditor(val, ph){ const w=h('div','x2-rt'), ed=h('div','x2-rtx'); ed.contentEditable='true'; ed.setAttribute('role','textbox'); ed.setAttribute('aria-multiline','true');
+function rtEditor(val, ph){ const w=h('div','x2-rt'), ed=h('div','x2-rtx'); ed.contentEditable='true'; ed.setAttribute('role','textbox'); ed.setAttribute('aria-multiline','true'); ed.setAttribute('aria-label', ph||'Notes');
   if(ph) ed.dataset.ph=ph; ed.innerHTML=safeHTML(val); w.appendChild(ed);
   Object.defineProperty(w, 'value', {get:()=>{ if(!ed.textContent.trim()) return ''; return looksHTML(ed.innerHTML) ? safeHTML(ed.innerHTML) : ed.textContent; }, set:v=>{ ed.innerHTML=safeHTML(v); }});
   ed.addEventListener('input', ()=>w.dispatchEvent(new Event('input', {bubbles:true})));
@@ -13241,6 +13243,11 @@ const css=document.createElement('style'); css.id='hq-design';
 css.textContent=`
 @media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --ink-3:#56708a } }
 :root[data-theme="light"]{ --ink-3:#56708a }
+/* links readable at 4.5 to 1 or better (CN-225): navy on the light blue callouts, the lighter blue in the dark look
+   (the page's own styles can load after these, so each rule here is just strong enough to win over theirs) */
+:root .callout .lk, :root .callout a:not([class]){ color:var(--navy-mid) }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) a:not([class]), :root:not([data-theme="light"]) .callout .lk{ color:#74bfeb } }
+:root[data-theme="dark"] a:not([class]), :root[data-theme="dark"] .callout .lk{ color:#74bfeb }
 .av{ box-shadow: inset 0 0 0 40px rgba(0,0,0,.3) }
 .av+.av{ box-shadow: inset 0 0 0 40px rgba(0,0,0,.3), 0 0 0 2px var(--surface) }
 :where(button, a, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible{ outline:2px solid #74bfeb !important; outline-offset:2px !important }
