@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261206b';
+var BUILD='20261206c';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -164,13 +164,16 @@ window.__HQ_BUILD=BUILD;
     if(n && st.lastError) return row('save','Saving','warn', n+' change'+(n>1?'s are':' is')+' being tried again'+(R.why && R.why() ? ' ('+R.why()+')' : '')+'.');
     return row('save','Saving','ok', n ? n+' change'+(n>1?'s':'')+' saving now.' : 'Every change is saved.'); }
   function chkStorage(){ var R=window.__hqRelay; if(!R) return row('store','Storage','off','Not loaded yet.');
-    var cap=940000, F=R.files||{}, sizes=[];
-    Object.keys(F).forEach(function(k){ var f=F[k]; if(!f.loaded || !f.server || f.proj!=='team-hq') return; var n=0; try{ n=JSON.stringify(f.server).length; }catch(e){} sizes.push({name:f.name||k, n:n, pct:Math.round(n*100/cap)}); });
-    sizes.sort(function(a,b){ return b.n-a.n; }); var top=sizes.slice(0,4), w=top[0];
-    var lvl=!w ? 'ok' : w.pct>=90 ? 'bad' : w.pct>=70 ? 'warn' : 'ok';
-    var bars='<div class="hh-bars">'+top.map(function(s){ return '<div><span>'+esc(nice(s.name))+'</span><span>'+s.pct+'%</span><i><s class="'+(s.pct>=90?'bad':s.pct>=70?'warn':'')+'" style="width:'+Math.max(1,Math.min(100,s.pct))+'%"></s></i></div>'; }).join('')+'</div>';
-    var line=!w ? 'Nothing loaded yet.' : lvl==='bad' ? nice(w.name)+' is '+w.pct+'% full. Tell Perry before it reaches 100%: saves to it would stop.'
-      : lvl==='warn' ? nice(w.name)+' is '+w.pct+'% full. Plenty for now; the new database removes this limit.' : 'Every shared file has room. The fullest is '+w.pct+'% full.';
+    /* Storage watch (CN-268, Dec 6, 2026): every file is measured in bytes against the save relay's 1 MB limit
+       (1,024,000 bytes); over 70% (716,800 bytes) is a Problem naming the file and its size. The Daily Health Check
+       (team-hq-data tools/health.mjs) checks every file the same way, whether or not anyone has it open. */
+    var cap=1024000, LIM=716800, F=R.files||{}, sizes=[], enc=window.TextEncoder ? new TextEncoder() : null;
+    Object.keys(F).forEach(function(k){ var f=F[k]; if(!f.loaded || !f.server || f.proj!=='team-hq') return; var n=0; try{ var t=JSON.stringify(f.server); n=enc ? enc.encode(t).length : t.length; }catch(e){} sizes.push({name:f.name||k, n:n, pct:Math.round(n*100/cap)}); });
+    sizes.sort(function(a,b){ return b.n-a.n; }); var top=sizes.slice(0,4), w=top[0], over=sizes.filter(function(s){ return s.n>LIM; });
+    var lvl=!w ? 'ok' : over.length ? 'bad' : w.pct>=60 ? 'warn' : 'ok';
+    var bars='<div class="hh-bars">'+top.map(function(s){ return '<div><span>'+esc(nice(s.name))+'</span><span>'+s.pct+'%</span><i><s class="'+(s.n>LIM?'bad':s.pct>=60?'warn':'')+'" style="width:'+Math.max(1,Math.min(100,s.pct))+'%"></s></i></div>'; }).join('')+'</div>';
+    var line=!w ? 'Nothing loaded yet.' : lvl==='bad' ? over.map(function(s){ return nice(s.name)+' ('+s.name+'.json) is '+s.n.toLocaleString('en-US')+' bytes'; }).join('; ')+', over 70% of the 1 MB a shared file can hold (716,800 bytes). Its biggest parts need moving to their own file before it fills; the Daily Health Check reports it too.'
+      : lvl==='warn' ? nice(w.name)+' is '+w.pct+'% full. Plenty for now; at 70% it shows here as a Problem.' : 'Every shared file has room. The fullest is '+w.pct+'% full.';
     return row('store','Storage',lvl,line,[],bars); }
   var mailRows=null, mailAt=0;
   function chkEmail(force){ var R=window.__hqRelay, me=S().me; if(!R || !R.readOther || !me) return Promise.resolve([]);
@@ -3916,6 +3919,7 @@ const css=h('style'); css.id='td-css'; css.textContent=`
 .td-day.now .dn{background:var(--navy);color:#fff;border-radius:4px;padding:0 5px}
 :root[data-theme="dark"] .td-day.now .dn{background:var(--sky);color:var(--navy-deep)}
 .td-day.hol .dn{color:color-mix(in srgb,var(--warn) 82%,var(--ink))} /* a touch toward the text color so it reads at 4.5 to 1 (CN-225) */
+.td-day.now.hol .dn{color:#fff}:root[data-theme="dark"] .td-day.now.hol .dn{color:var(--navy-deep)} /* today on a holiday keeps today's colors (CN-268) */
 .td-bg{grid-row:1;align-self:stretch;height:100%;min-height:34px;border-left:1px solid transparent}
 .td-bg.we{background:color-mix(in srgb,var(--surface-3) 70%,transparent)}
 .td-bg.hol{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--warn) 18%,transparent) 5px 6px)}
@@ -4797,10 +4801,25 @@ function fallbackCopy(t){ const a=document.createElement('textarea'); a.value=t;
 function toast(msg, undo){ const t=window.__nxToast; if(t) t(msg, undo); }
 
 /* ---------- the data: one private record, read after sign-in ---------- */
-function start(){ if(M.sub || !S.db || !S.db.collection) return; M.sub=true;
+/* One writer per shared file (CN-294, Dec 6, 2026). The parts other jobs write live in their own files in team-hq-data,
+   each {"docs":{"current":{<part>:[...], at, by}}}: csnotices.json (notices; the Change Notices job), csfailures.json
+   (failures; the Failure Watcher) and cstodos.json (todos, To Rock Solid; the Safety Worker, plus Jonna's own tick here).
+   Team HQ reads each one and falls back to the same part in systemsmap.json while that file is missing or still the
+   starting copy (seed: true, made Dec 6, 2026, before its writer moved). Until PARTS_UNTIL, Team HQ's saves keep writing
+   the parts into systemsmap.json too, so nothing reads a missing part; after it they stop, for parts whose own file is live. */
+const PARTS={notices:'csnotices', failures:'csfailures', todos:'cstodos'};
+const PARTS_UNTIL=Date.parse('2026-12-20T00:00:00-07:00');
+const partLive=p=>{ const x=M.parts && M.parts[p]; return !!(x && !x.seed && Array.isArray(x[p])); };
+function useParts(b){ if(!b) return b; Object.keys(PARTS).forEach(p=>{ if(partLive(p)) b[p]=clone(M.parts[p][p]); }); return b; }
+function startParts(){ M.parts={};
+  Object.keys(PARTS).forEach(p=>{ try{ S.db.collection(PARTS[p]).onSnapshot(snap=>{ const d=(snap && snap.docs ? snap.docs : []).find(x=>x.id==='current'); let v=null; try{ v=d ? JSON.parse(JSON.stringify(d.data()||{})) : null; }catch(e){ v=null; }
+    const was=JSON.stringify(M.parts[p]||null); M.parts[p]=v; if(JSON.stringify(v)===was || !partLive(p)) return;
+    if(p==='failures') M.fail=clone(v.failures);
+    if(M.data && !M.data.empty){ M.data[p]=clone(v[p]); notify(false); } }, ()=>{}); }catch(e){} }); }
+function start(){ if(M.sub || !S.db || !S.db.collection) return; M.sub=true; startParts();
   try{ S.db.collection('systemsmap').onSnapshot(snap=>{ const rq=(snap && snap.docs ? snap.docs : []).find(x=>x.id==='requests'); if(rq){ let r=null; try{ r=JSON.parse(JSON.stringify(rq.data()||{})); }catch(e){} if(r && (!M.req || r.at!==M.req.at)){ M.req=r; if(M.data && !M.data.empty && P.rsWrap && P.rsWrap.isConnected) paintTodos(M.data); } }
       const d=(snap && snap.docs ? snap.docs : []).find(x=>x.id==='current'); let b=null; try{ b=d ? JSON.parse(JSON.stringify(d.data()||{})) : null; }catch(e){ b=null; }
-      if(b && Array.isArray(b.failures)) M.fail=b.failures; /* the Failure Watcher's log: always the newest copy seen, whoever saved it (CN-019) */
+      useParts(b); if(b && Array.isArray(b.failures)) M.fail=b.failures; /* the Failure Watcher's log: always the newest copy seen, whoever saved it (CN-019) */
       if(b && Array.isArray(b.systems)){ if(M.data && !M.data.empty && b.at && b.at===M.data.at) return; /* our own save coming back */ fix(b); M.data=b; } else if(!M.data) M.data={empty:true}; else return;
       notify(false); }, e=>{ M.err=e; if(!M.data){ M.data={empty:true}; notify(false); } }); }catch(e){ M.err=e; } }
 function fix(d){ d.areas=d.areas||{}; d.connections=d.connections||[]; d.protection=d.protection||[]; d.replaced=d.replaced||[]; d.automations=d.automations||[]; d.archived=d.archived||{systems:[],connections:[]};
@@ -4808,12 +4827,16 @@ function fix(d){ d.areas=d.areas||{}; d.connections=d.connections||[]; d.protect
 function save(next, msg){ const prev=M.data && !M.data.empty ? clone(M.data) : null;
   keepFeeds(next);
   next.asOf=todayISO(); next.by=me(); next.at=Date.now(); fix(next); M.data=next; M.mine=next.at; notify(true);
-  return Promise.resolve().then(()=>S.db.collection('systemsmap').doc('current').set(next)).then(()=>{ if(msg) toast(msg, prev ? ()=>save(prev, 'Put back the way it was.') : null); }, e=>{ console.error(e); toast('That didn’t save. Try again in a moment.'); if(prev){ M.data=prev; notify(true); } }); }
+  /* Jonna's tick on To Rock Solid also goes into cstodos.json once that file is live (CN-294) */
+  const tw=partLive('todos') && Array.isArray(next.todos) && JSON.stringify(next.todos)!==JSON.stringify(M.parts.todos.todos) ? {todos:clone(next.todos), at:new Date().toISOString(), by:'Team HQ ('+me()+')'} : null;
+  if(tw) M.parts.todos=clone(tw);
+  const out=clone(next); if(Date.now()>=PARTS_UNTIL) Object.keys(PARTS).forEach(p=>{ if(partLive(p)) delete out[p]; });
+  return Promise.resolve().then(()=>Promise.all([S.db.collection('systemsmap').doc('current').set(out)].concat(tw ? [S.db.collection(PARTS.todos).doc('current').set(tw)] : []))).then(()=>{ if(msg) toast(msg, prev ? ()=>save(prev, 'Put back the way it was.') : null); }, e=>{ console.error(e); toast('That didn’t save. Try again in a moment.'); if(prev){ M.data=prev; notify(true); } }); }
 /* The Failure Watcher and the Change Notices job write "failures" and "notices" straight into this record (CN-019).
    The page never edits them, so a save here always carries the newest failures seen, and keeps the notices when
    what's being saved has none (an undo or a refresh from the Connections Map). */
 function keepFeeds(next){ if(Array.isArray(M.fail)) next.failures=clone(M.fail); else if(!Array.isArray(next.failures) && M.data && Array.isArray(M.data.failures)) next.failures=clone(M.data.failures);
-  if(!Array.isArray(next.notices) && M.data && Array.isArray(M.data.notices)) next.notices=clone(M.data.notices); }
+  if(partLive('notices')) next.notices=clone(M.parts.notices.notices); else if(!Array.isArray(next.notices) && M.data && Array.isArray(M.data.notices)) next.notices=clone(M.data.notices); }
 /* own saves redraw right away; changes from elsewhere wait while you're typing in a form */
 function notify(force){ if(P.el && P.el.isConnected && (force || !document.querySelector('.cs .cs-f :focus'))) draw(); M.listeners.forEach(f=>{ try{ f(); }catch(e){ console.error(e); } }); }
 /* Team HQ's Claude uses this to load a refresh from the Connections Map (it keeps the layout of systems already placed). */
@@ -13243,8 +13266,10 @@ MODS.push(function(){
 if(window.__hqDesign && window.__hqDesign.destroy) window.__hqDesign.destroy();
 const css=document.createElement('style'); css.id='hq-design';
 css.textContent=`
-@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --ink-3:#56708a } }
-:root[data-theme="light"]{ --ink-3:#56708a }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --ink-3:#56708a; --warn:#936612 } }
+:root[data-theme="light"]{ --ink-3:#56708a; --warn:#936612 }
+/* --warn (holiday names on the Calendar and Find a Time) a shade darker in the light look so it reads at 4.5 to 1
+   (CN-268, Dec 6, 2026: found by running the accessibility scan with the clock at Dec 31, Winter Break) */
 /* links readable at 4.5 to 1 or better (CN-225): navy on the light blue callouts, the lighter blue in the dark look
    (the page's own styles can load after these, so each rule here is just strong enough to win over theirs) */
 :root .callout .lk, :root .callout a:not([class]){ color:var(--navy-mid) }
