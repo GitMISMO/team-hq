@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261206c';
+var BUILD='20261206d';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -4805,10 +4805,10 @@ function toast(msg, undo){ const t=window.__nxToast; if(t) t(msg, undo); }
    each {"docs":{"current":{<part>:[...], at, by}}}: csnotices.json (notices; the Change Notices job), csfailures.json
    (failures; the Failure Watcher) and cstodos.json (todos, To Rock Solid; the Safety Worker, plus Jonna's own tick here).
    Team HQ reads each one and falls back to the same part in systemsmap.json while that file is missing or still the
-   starting copy (seed: true, made Dec 6, 2026, before its writer moved). Until PARTS_UNTIL, Team HQ's saves keep writing
-   the parts into systemsmap.json too, so nothing reads a missing part; after it they stop, for parts whose own file is live. */
+   starting copy (seed: true, made Dec 6, 2026, before its writer moved). Team HQ's saves leave a part out of systemsmap.json
+   as soon as its own file is live (CN-330, Dec 6, 2026: no longer waiting until Dec 20), and keep carrying it there while
+   its file is missing or still the starting copy, so nothing reads a missing part. */
 const PARTS={notices:'csnotices', failures:'csfailures', todos:'cstodos'};
-const PARTS_UNTIL=Date.parse('2026-12-20T00:00:00-07:00');
 const partLive=p=>{ const x=M.parts && M.parts[p]; return !!(x && !x.seed && Array.isArray(x[p])); };
 function useParts(b){ if(!b) return b; Object.keys(PARTS).forEach(p=>{ if(partLive(p)) b[p]=clone(M.parts[p][p]); }); return b; }
 function startParts(){ M.parts={};
@@ -4830,7 +4830,7 @@ function save(next, msg){ const prev=M.data && !M.data.empty ? clone(M.data) : n
   /* Jonna's tick on To Rock Solid also goes into cstodos.json once that file is live (CN-294) */
   const tw=partLive('todos') && Array.isArray(next.todos) && JSON.stringify(next.todos)!==JSON.stringify(M.parts.todos.todos) ? {todos:clone(next.todos), at:new Date().toISOString(), by:'Team HQ ('+me()+')'} : null;
   if(tw) M.parts.todos=clone(tw);
-  const out=clone(next); if(Date.now()>=PARTS_UNTIL) Object.keys(PARTS).forEach(p=>{ if(partLive(p)) delete out[p]; });
+  const out=clone(next); Object.keys(PARTS).forEach(p=>{ if(partLive(p)) delete out[p]; });
   return Promise.resolve().then(()=>Promise.all([S.db.collection('systemsmap').doc('current').set(out)].concat(tw ? [S.db.collection(PARTS.todos).doc('current').set(tw)] : []))).then(()=>{ if(msg) toast(msg, prev ? ()=>save(prev, 'Put back the way it was.') : null); }, e=>{ console.error(e); toast('That didn’t save. Try again in a moment.'); if(prev){ M.data=prev; notify(true); } }); }
 /* The Failure Watcher and the Change Notices job write "failures" and "notices" straight into this record (CN-019).
    The page never edits them, so a save here always carries the newest failures seen, and keeps the notices when
@@ -13180,7 +13180,7 @@ const NEW=[
 <h4>Change Notices</h4>
 <p>The <b>Change Notices</b> tab shows what each system is waiting on. When one system changes something another uses (a name, an address, a route, a data shape), its Claude posts a notice for every system that has to act, in GitHub (GitMISMO/mismo-connections), where every system’s Claude can reach it, including Perry’s and Vanessa’s. Each system’s Claude checks for its own at the start of every session and on its daily check, makes the matching change in its own system, and marks it Done (or Not Needed, with the reason). Only notices marked <b>Needs Jonna</b> come to you; they’re listed first. The tab is brought up to date with each refresh.</p>
 <h4>Failures</h4>
-<p>The <b>Failures</b> tab is the log of GitHub jobs that failed. Every 30 minutes the Failure Watcher looks at failed jobs, Power Automate flows and every system’s own health check (Team HQ’s Daily Health Check included). It fixes what is routine on its own and emails Jonna only when something needs her approval, in plain words, and she can reply yes to approve. Everything else is in her Morning Summary each day. A Needs Jonna whose issue is closed shows as Resolved, so the count shows only what is still waiting. Newest first, with the ones marked <b>Needs Jonna</b> listed first and counted in the figure boxes at the top of the page (and on the tab and the Overview tile). Each job is counted once, however many rows it has, and a job with a newer Resolved row isn’t counted; every row still shows. Each row shows when it failed, the system, the job (select it to open it in GitHub in a new tab), what happened (Resolved, Needs Jonna, Passed On or Fixed Itself), what went wrong and what was done; a Needs Jonna row also says what she needs to do, with a link. Select a box above the list to see just those. The Failure Watcher keeps the log up to date on its own; it isn’t edited here.</p>
+<p>The <b>Failures</b> tab is the log of GitHub jobs that failed. Every 30 minutes the Failure Watcher looks at failed jobs, Power Automate flows and every system’s own health check (Team HQ’s Daily Health Check included). It fixes what is routine on its own and emails Jonna only when something needs her approval, in plain words, and she can reply yes to approve. Everything else is in her Morning Summary each day. A Needs Jonna whose issue is closed shows as Resolved, so the count shows only what is still waiting. Newest first, with the ones marked <b>Needs Jonna</b> listed first and counted in the figure boxes at the top of the page (and on the tab and the Overview tile). Each job is counted once, however many rows it has, and a job with a newer Resolved row isn’t counted; every row still shows. Each row shows when it failed, the system, the job (select it to open it in GitHub in a new tab), what happened (Resolved, Needs Jonna, Passed On or Fixed Itself), what went wrong and what was done; a Needs Jonna row also says what she needs to do, with a link. Select a box above the list to see just those. The Failure Watcher keeps the log up to date on its own; it isn’t edited here. The log, the Change Notices and To Rock Solid each have their own saved file, written by the job that keeps them, so the rest of the Connected Systems record stays small; until a job has started writing its own file, its part is read from the main record instead.</p>
 <h4>To Rock Solid and the Safety Worker</h4>
 <p><b>To Rock Solid</b> lists what is still open for each system. Jonna can check an item off here. The <b>Safety Worker</b> (the Engine room box on the map) works through the list each night at 2:41 AM Mountain: it gives each system up to two of its open items as a Change Notice and ticks each one off when the system finishes it, with the date and what was done. MISMO Money’s items are done by pull request and go live only when its check passes. It never touches the website or items for Jonna, Perry or MBA IT; those stay on the list for them.</p>
 <h4>Edit Mode (Jonna, and Vanessa as Backup)</h4>
