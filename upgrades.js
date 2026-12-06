@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261206a';
+var BUILD='20261206b';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -5140,10 +5140,11 @@ html[data-theme="dark"] .cs .cs-ph .cs-build{color:#456179}
 .cs-sbplay.pri{background:var(--cs-hot);border-color:var(--cs-hot);color:var(--surface)}
 .cs-sbplay{flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;font-size:13px}
 .cs-sbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-.cs-sbs li{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--pc,#74bfeb);border-radius:6px;padding:10px 12px;cursor:pointer;transition:border-color .15s,transform .15s}
-.cs-sbs li:hover,.cs-sbs li:focus-visible{border-color:var(--cs-sky);border-top-color:var(--pc,#74bfeb);transform:translateY(-1px);outline:none}
+.cs-sbs li{margin:0;padding:0}
+.cs-sbs li>button{width:100%;text-align:left;font:inherit;color:inherit;position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--pc,#74bfeb);border-radius:6px;padding:10px 12px;cursor:pointer;transition:border-color .15s,transform .15s}
+.cs-sbs li>button:hover,.cs-sbs li>button:focus-visible{border-color:var(--cs-sky);border-top-color:var(--pc,#74bfeb);transform:translateY(-1px);outline:none}
 .cs-sbs .sn{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--cs-hot);color:var(--surface)}
-.cs-sbs b{display:block;font-size:13.5px}.cs-sbs p{margin:3px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.cs-sbs b{display:block;font-size:13.5px}.cs-sbs .ds{display:block;margin:3px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
 @media(max-width:900px){.cs-sbb{grid-template-columns:minmax(0,1fr)}.cs-sbl{border-right:0;border-bottom:1px solid var(--border);max-height:none!important;flex-direction:row;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;scroll-snap-type:x proximity;padding:10px}.cs-sbl .cs-sbg{display:none}.cs-sbi{flex:0 0 210px;scroll-snap-align:start;background:var(--surface-2)}.cs-sbfind{margin-left:0;width:100%}.cs-sbh{flex-direction:column}}
 /* journeys */
 .cs-jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
@@ -5266,7 +5267,7 @@ html[data-theme="dark"] .cs-cv-det .bk:not(.sys) small{color:#5fd29a}
  .cs-swaps{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cs-swap{padding:10px 12px}.cs-swap p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}
  .cs-wkg li small,.cs-cad li small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .cs-wkg li.open small,.cs-cad li.open small{display:block}
- .cs-sbs{grid-template-columns:minmax(0,1fr);gap:6px}.cs-sbs li{padding:8px 10px}
+ .cs-sbs{grid-template-columns:minmax(0,1fr);gap:6px}.cs-sbs li>button{padding:8px 10px}
 }
 /* automation */
 .cs-cad{display:grid;gap:10px}
@@ -6081,7 +6082,7 @@ function map(d){ const F=frame(d); P.vb=F.vb; P.ey=F.ey; const svg=sv('svg',{vie
     const more=cs.length>1 ? ' +'+(cs.length-1) : '', lbMax=30-more.length; const lbTxt=(c.what.length>lbMax ? c.what.slice(0,lbMax-1)+'…' : c.what)+more; const lw=Math.round(lbTxt.length*5.9+14);
     const lb=sv('g',{class:'cs-lb'+(c.how==='hand'?' hand':c.how==='soon'?' soon':'')+(geo.len<lw+40 || c.quiet?' short':''), transform:'translate('+Math.round(geo.mx-lw/2)+','+Math.round(geo.my-10)+')'},gL); sv('rect',{x:0,y:0,width:lw,height:20,rx:10},lb); const lt=sv('text',{x:lw/2,y:13.5,'text-anchor':'middle'},lb); lt.textContent=lbTxt; e.lb=lb; e.box={x:Math.round(geo.mx-lw/2), y:Math.round(geo.my-10), w:lw, h:20};
     P.edges.push(e); });
-  d.systems.forEach(s=>{ const BWd= s.zone==='eng' ? EW : W; const g=sv('g',{class:'cs-n'+(s.zone==='eng'?' eng':''), tabindex:0, role:'button', 'aria-label':s.name+', '+(s.status||''), transform:'translate('+(s.x-BWd/2)+','+(by[s.id].y-H/2)+')'},gN);
+  d.systems.forEach(s=>{ const BWd= s.zone==='eng' ? EW : W; const g=sv('g',{class:'cs-n'+(s.zone==='eng'?' eng':''), tabindex:0, role:'button', transform:'translate('+(s.x-BWd/2)+','+(by[s.id].y-H/2)+')'},gN);
     g.style.setProperty('--pc', colorOf(d,s)); sv('rect',{class:'box',x:0,y:0,width:BWd,height:H,rx:9},g); sv('rect',{class:'bar',x:0,y:0,width:6,height:H,rx:3,fill:colorOf(d,s)},g);
     /* a short status ("Pilot") sits beside the name when both fit on one line; a longer one goes underneath (Jonna, Nov 21, 2026) */
     const beside=!!(s.statusNote && s.zone!=='eng' && 13+s.name.length*7.2+7+String(s.statusNote).length*6.1<=W-22);
@@ -6089,6 +6090,7 @@ function map(d){ const F=frame(d); P.vb=F.vb; P.ey=F.ey; const svg=sv('svg',{vie
     if(s.name.length>nmax || String(s.statusNote||'').length>Math.floor((BWd-16)/5.6)){ const ti=sv('title',{},g); ti.textContent=s.name+(s.statusNote?' · '+s.statusNote:''); }
     if(beside){ const ts=sv('tspan',{class:'sub',dx:7},t); ts.textContent=s.statusNote; }
     if(two){ const t2=sv('text',{class:'sub',x:13,y:31},g); const sx=s.statusNote || s.sub || (s.id==='robots'?'run on schedules':s.id==='flows'?'inside Microsoft 365':'used by every app'), smax=Math.floor((BWd-16)/5.6); t2.textContent=sx.length>smax ? sx.slice(0,smax).replace(/\s+\S*$/,'').replace(/[,;:]$/,'')+'…' : sx; }
+    /* the spoken name starts with what the box shows, then the status (CN-245, Dec 6, 2026) */ g.setAttribute('aria-label', [s.name, beside ? s.statusNote : null, two ? (s.statusNote || s.sub || (s.id==='robots'?'run on schedules':s.id==='flows'?'inside Microsoft 365':'used by every app')) : null, s.status||null].filter(Boolean).join(', '));
     const k=stKey(s); sv('circle',{class:'sd '+k,cx:BWd-(BWd<W?9:11),cy:11,r:4},g);
     if(P.edit && (s.confirm || d.connections.some(c=>c.confirm && (c.from===s.id || c.to===s.id)))){ sv('circle',{class:'cf',cx:BWd-11,cy:H-10,r:4},g); }
     P.nodes[s.id]=g;
@@ -6203,8 +6205,8 @@ function stories(d, box){ const J=journeys(d), by={}; d.systems.forEach(x=>by[x.
   const det=h('div','cs-sbd'); body.appendChild(det); const j=J.find(x=>x.id===P.sj);
   if(j){ const hd=h('div','cs-sbh'); const tx=h('div'); const ar=d.areas[jArea(d,j)]; tx.appendChild(h('div','cs-k',(ar?ar.name:'')+' · '+j.steps.length+' steps')); tx.appendChild(h('h3',null,j.title)); if(j.blurb) tx.appendChild(h('p',null,j.blurb)); hd.appendChild(tx);
     const pl=btn('cs-ib pri cs-sbplay',null, ()=>startJourney(j.id)); pl.innerHTML=svgI('play').replace('<svg','<svg width="11" height="11" style="fill:currentColor"')+' Play on the Map'; hd.appendChild(pl); det.appendChild(hd);
-    const ol=h('ol','cs-sbs'); j.steps.forEach((z,i)=>{ const sy=by[z.sys]; if(!sy) return; const li=h('li'); li.style.setProperty('--pc', colorOf(d,sy)); li.appendChild(h('span','sn',String(i+1))); const t=h('div'); t.appendChild(h('b',null,sy.name)); t.appendChild(h('p',null,z.text||sy.what||'')); li.appendChild(t);
-      li.tabIndex=0; li.setAttribute('role','button'); li.title='Play from this step'; const go=()=>{ startJourney(j.id); jrGo(i); }; li.addEventListener('click', go); li.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); ol.appendChild(li); });
+    const ol=h('ol','cs-sbs'); j.steps.forEach((z,i)=>{ const sy=by[z.sys]; if(!sy) return; /* each step is a real button inside its list item, so the list stays a list for screen readers (CN-245, Dec 6, 2026) */ const li=h('li'), sb=h('button'); sb.type='button'; li.appendChild(sb); sb.style.setProperty('--pc', colorOf(d,sy)); sb.appendChild(h('span','sn',String(i+1))); const t=h('span'); t.appendChild(h('b',null,sy.name)); t.appendChild(h('span','ds',z.text||sy.what||'')); sb.appendChild(t);
+      sb.title='Play from this step'; const go=()=>{ startJourney(j.id); jrGo(i); }; sb.addEventListener('click', go); ol.appendChild(li); });
     det.appendChild(ol); }
   requestAnimationFrame(()=>{ if(!det.isConnected) return; const one=getComputedStyle(body).gridTemplateColumns.split(' ').filter(Boolean).length<2; ls.style.maxHeight=''; const on=ls.querySelector('.on'); if(on && !one){ const r=on.offsetTop-ls.offsetTop; if(r<ls.scrollTop || r>ls.scrollTop+ls.clientHeight-40) ls.scrollTop=r-8; } }); }
 
