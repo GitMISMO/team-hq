@@ -336,6 +336,7 @@ The MISMO Connections Map (Jonna's Claude Doc) is the source of truth for every 
   **Keep the graphics shape: add fields only, never rename. If event graphics ever move to another file folder, post
   a Change Notice for MISMO Media first.** The graphics only come in while someone who can read Team HQ has MISMO
   Media open (Perry, Amy, Kelly and Vanessa all use Team HQ, so any of them will do).
+- **Industry Events → Member 360 copy (CN-375, Dec 7, 2026):** team-hq-data keeps `data/member-360/events.json`, a straight copy of `data/events.json` (same shape), rewritten by its job Member 360 events copy (`.github/workflows/member-360-events.yml`) on every push that changes `data/events.json`, daily at 10:41 UTC and on demand. Member 360 reads it with its own read-only relay key (only `data/member-360/`), so people with Member 360 but not Team HQ see Industry Events there. Nothing in the page changes; keep the events shape (add fields only) and put no other Team HQ data in that folder.
 - **Member 360 → Industry Events panels (CN-024, Nov 24, 2026):** the Panels tab reads `member-360/data/peoplelist`
   (GET through the save relay with the signed-in person's own sign-in; reply `{data, sha}`; shape `{updated, writtenBy,
   fields, scope, titles, count, companies:[{k, n, cid, m, l, p:[[name, title, email]]}]}`), once per tab and again after
