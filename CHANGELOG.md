@@ -6,6 +6,7 @@ Team HQ is kept safe.
 
 ## December 2026
 
+- **Dec 7** — Connected Systems, Failures: a reminder from a system's health check (such as invoicing Snapdocs) now shows as an amber **Reminder** ("Since" when it started) in Needs You, not as a failed job. It isn't counted in the failed jobs that need you, and leaves Needs You once a newer Resolved row for it is logged. Stray ** and ` marks no longer show in failure text (CN-369).
 - **Dec 6** — Connected Systems: saves no longer copy the Change Notices, Failure Log or To Rock Solid into the main record once each has its own live file, so that record stays well under the storage line (322,897 bytes; was 724,862). Every notice, failure and To Rock Solid item still shows (CN-330).
 - **Dec 6** — System Health: the Storage line now names any shared file over 70% of the 1 MB a file can hold (716,800 bytes) as a Problem, with its size; the daily check does the same for every file (CN-268). Connected Systems reads its notices, failures and To Rock Solid from their own files once each is live, falling back to the shared record (CN-294). Holiday names on the Calendar and Find a Time, and today's date on a holiday on Today, are easier to read (CN-268).
 - **Dec 6** — Connected Systems: a screen reader now reads each map box the way it looks (its name, the line under it such as "used by every app", then its status), and each step in How Work Moves is a button inside a proper numbered list (CN-245).

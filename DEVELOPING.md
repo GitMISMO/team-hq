@@ -506,3 +506,13 @@ resources.mismo.org/connected-systems/ (GitMISMO.github.io connected-systems/) l
   38 items it ties to a GitHub job); adding NOTICES_TOKEN there fills in the rest at the next run. `JOBS` there ties each item's name to
   `repository/workflow file`; an item with no GitHub job (Power Automate flows, jobs that run inside a page while it's
   open, Coming Next) gets none. When a job is renamed or a new one is added to What Runs on Its Own, change `JOBS`.
+
+## Failure Log Reminders (CN-369, Dec 7, 2026)
+
+A Failure Log row with `kind: "reminder"` (a health problem with notify "needs-you", CN-368, e.g. MISMO Money's monthly
+Snapdocs invoice) is not a failed job. `src/systems.js` (`fRem`, `fOpenRems`) shows the newest reminder row of each job
+(`wf`) as an amber **Reminder** card ("Since <failed>", cause as "Reminder:", forJonna as the steps) at the top of
+Needs You on the Failures tab, until a newer Resolved row for the same `wf` is logged; older ones are in Everything Else
+with a Reminder tag. Reminders are left out of `fOpenJobs`/`fCount`, so the tab count, the hero "failed jobs need you"
+box and the Need you tile never include them. `fTxt` drops `**` and backtick marks from failure text. Team HQ's own
+System Health has no Failure Log line, so nothing there changes. The Connected Systems app loads this same file.
