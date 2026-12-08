@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261206d';
+var BUILD='20261207a';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -5084,7 +5084,7 @@ button.cs-rrr:hover{box-shadow:var(--shadow)}button.cs-rrr:focus-visible{outline
 .cs-cn .cs-lks .l{cursor:pointer}.cs-cn .big.cs-cnall{cursor:pointer}.cs-cng[hidden]{display:none}
 .cs-cndone{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}.cs-cndone.on{font-weight:700;color:var(--ink)}
 .cs-cng{margin-top:16px;display:flex;flex-direction:column;gap:8px}.cs-cng h3{font-size:15px;margin:0 0 2px}
-.cs-cnr{padding:12px 16px;border-radius:10px;border-left:4px solid #74bfeb}.cs-cnr.jon{border-left-color:#f2b134}
+.cs-cnr{padding:12px 16px;border-radius:10px;border-left:4px solid #74bfeb}.cs-cnr.jon{border-left-color:#f2b134}.cs-cnr.rem{border-left-color:#f2b134}.cs-cnr.rem .cs-fyou{white-space:pre-line}
 .cs-cnr .t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.cs-cnr .t b{font-size:13px;font-variant-numeric:tabular-nums}.cs-cnr .t span{font-weight:700}.cs-cnr .t small{margin-left:auto;color:var(--ink-3);font-size:12px}
 .cs-cnr p{margin:6px 0 0;font-size:13.5px}.cs-cnr p.d{color:var(--ink-2)}.cs-cnr p.s{color:var(--ink-3);font-size:12.5px}
 .cs-fr[hidden]{display:none}.cs-fr .t small a,.cs-fyou a{color:var(--cs-hot);font-weight:700}.cs-fyou{margin:6px 0 0;font-size:13.5px;padding:6px 10px;border-radius:6px;background:rgba(242,177,52,.12)}
@@ -5765,48 +5765,59 @@ function relayBand(d){
    has the owning system's Claude rerun or fix them, and copies its log (newest 100) into this record as "failures":
    [{at, failed, system, repo, workflow, url, times, outcome, cause, done, forJonna, link}]. outcome is Resolved, Needs Jonna,
    Passed On or Fixed Itself. Read only: the page never changes it, and keepFeeds() carries it through every save. */
-const fJon=x=>/needs jonna/i.test(String(x && x.outcome||''));
+/* Reminders (CN-369, Dec 8, 2026): a row with kind "reminder" is a health problem with notify "needs-you" (CN-368), such as
+   MISMO Money's monthly Snapdocs invoice. It is not a failed job: it shows as an amber Reminder ("Since <failed>") in
+   Needs You until a newer Resolved row for its job is logged, and is left out of every failed-job count. */
+const fRem=x=>String(x && x.kind||'').toLowerCase()==='reminder';
+const fTxt=v=>String(v==null?'':v).replace(/\*\*|`/g,'');
+const fJon=x=>!fRem(x) && /needs jonna/i.test(String(x && x.outcome||''));
 const fWhen=x=>{ const t=Date.parse((x && (x.failed||x.at))||''); return isNaN(t) ? 0 : t; };
 /* Needs You counted once per job (CN-194, Dec 5, 2026): open Needs Jonna rows, one per job (wf, or repo|workflow when there
    is no wf), leaving out a job with a Resolved row for the same job newer than its newest Needs Jonna. Every row still shows. */
 const fJob=x=>String(x && x.wf || ((x && x.repo||'')+'|'+(x && x.workflow||'')));
 function fOpenJobs(L){ const res={}, need={};
   (L||[]).filter(x=>x && typeof x==='object').forEach(x=>{ const j=fJob(x), t=fWhen(x), o=String(x.outcome||'');
+    if(fRem(x)) return;
     if(/needs jonna/i.test(o)) need[j]=Math.max(need[j]||0, t); else if(/resolved/i.test(o)) res[j]=Math.max(res[j]||0, t); });
   return Object.keys(need).filter(j=>!(j in res && res[j]>need[j])); }
+/* open reminders: the newest reminder row of each job, unless a newer Resolved row for the same job is logged */
+function fOpenRems(L){ const res={}, rem={};
+  (L||[]).filter(x=>x && typeof x==='object').forEach(x=>{ const j=fJob(x), t=fWhen(x);
+    if(fRem(x)){ if(!rem[j] || t>fWhen(rem[j])) rem[j]=x; } else if(/resolved/i.test(String(x.outcome||''))) res[j]=Math.max(res[j]||0, t); });
+  return Object.keys(rem).filter(j=>!(j in res && res[j]>fWhen(rem[j]))).map(j=>rem[j]); }
 const fCount=d=>Array.isArray(d.failures) ? fOpenJobs(d.failures).length : 0;
 function fTime(x){ const t=fWhen(x); if(!t) return ''; const d=new Date(t); let hh=d.getHours(); const ap=hh<12?'AM':'PM'; hh=hh%12||12; return MON[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear()+', '+hh+':'+String(d.getMinutes()).padStart(2,'0')+' '+ap; }
 const safeUrl=u=>{ try{ const x=new URL(String(u||'')); return /^https?:$/.test(x.protocol) ? x.href : null; }catch(e){ return null; } };
 function extLink(u, text){ const href=safeUrl(u); if(!href) return h('span',null,text); const a=h('a',null,text); a.href=href; a.target='_blank'; a.rel='noopener noreferrer'; return a; }
-const F_OUT=[['Needs Jonna','__jonna','Need you','warn'],['Resolved','resolved','Resolved','ok'],['Fixed Itself','itself','Fixed itself','ok'],['Passed On','passed','Passed on','prog']];
-function fKey(x){ const o=String(x.outcome||'').toLowerCase(); return /needs jonna/.test(o) ? '__jonna' : /resolved/.test(o) ? 'resolved' : /itself/.test(o) ? 'itself' : /passed/.test(o) ? 'passed' : 'other'; }
+const F_OUT=[['Needs Jonna','__jonna','Need you','warn'],['Reminder','reminder','Reminders','prog'],['Resolved','resolved','Resolved','ok'],['Fixed Itself','itself','Fixed itself','ok'],['Passed On','passed','Passed on','prog']];
+function fKey(x){ if(fRem(x)) return 'reminder'; const o=String(x.outcome||'').toLowerCase(); return /needs jonna/.test(o) ? '__jonna' : /resolved/.test(o) ? 'resolved' : /itself/.test(o) ? 'itself' : /passed/.test(o) ? 'passed' : 'other'; }
 function failBand(d){ const b=band('Failures','When a Job Fails','Every 30 minutes the Failure Watcher looks at failed jobs, Power Automate flows and every system’s own health check. It fixes what is routine on its own and emails you only when something needs your approval, in plain words, and you can reply yes to approve. Everything else is in your Morning Summary each day.');
-  const L=d.failures.filter(x=>x && typeof x==='object').sort((a,c)=>fWhen(c)-fWhen(a)), jon=L.filter(fJon), rest=L.filter(x=>!fJon(x));
+  const L=d.failures.filter(x=>x && typeof x==='object').sort((a,c)=>fWhen(c)-fWhen(a)), rems=fOpenRems(L), jon=rems.concat(L.filter(fJon)), rest=L.filter(x=>!fJon(x) && rems.indexOf(x)<0);
   const sm=h('div','cs-card cs-rsum2 cs-cn cs-fsum'); const st=h('div','st'); const big=h('div','big'); const nJ=fOpenJobs(L).length; big.appendChild(h('b',null,String(nJ))); big.appendChild(h('span',null, nJ===1?'needs you':'need you')); st.appendChild(big);
-  st.appendChild(h('p',null, L.length ? L.length+(L.length===1?' failure':' failures')+' in the log' : 'Nothing has failed')); sm.appendChild(st);
+  const nF=L.filter(x=>!fRem(x)).length; st.appendChild(h('p',null, (nF ? nF+(nF===1?' failure':' failures')+' in the log' : 'Nothing has failed')+(rems.length ? ' · '+rems.length+(rems.length===1?' reminder':' reminders') : ''))); sm.appendChild(st);
   const lk=h('div','cs-lks'); const tiles=[];
   const show=k=>{ const on=k && b._f!==k ? k : null; b._f=on; tiles.forEach(t=>{ t.classList.toggle('on', t.dataset.k===on); t.setAttribute('aria-pressed', String(t.dataset.k===on)); });
     [...b.querySelectorAll('.cs-fr')].forEach(r=>{ r.hidden = !!on && r.dataset.k!==on; }); [...b.querySelectorAll('.cs-cng:not(.cs-flist)')].forEach(g=>{ g.hidden = !g.querySelector('.cs-fr:not([hidden])'); }); if(b._paintRest) b._paintRest(on==='__jonna' ? '__none' : on); };
   big.classList.add('cs-cnall'); big.title='Show every failure'; big.tabIndex=0; big.setAttribute('role','button'); big.addEventListener('click', ()=>show(null)); big.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); show(null); } });
   const used=F_OUT.filter(o=>o[1]==='__jonna' || L.some(x=>fKey(x)===o[1]));
-  used.forEach(o=>{ const n=o[1]==='__jonna' ? nJ : L.filter(x=>fKey(x)===o[1]).length; const r=btn('l'+(o[1]==='__jonna' && n ? ' you' : ''), null, ()=>show(o[1])); r.dataset.k=o[1]; r.title='Show just these'; r.setAttribute('aria-pressed','false'); r.appendChild(h('b',null,String(n))); r.appendChild(h('span',null,o[2])); tiles.push(r); lk.appendChild(r); });
+  used.forEach(o=>{ const n=o[1]==='__jonna' ? nJ : o[1]==='reminder' ? rems.length : L.filter(x=>fKey(x)===o[1]).length; const r=btn('l'+(o[1]==='__jonna' && n ? ' you' : ''), null, ()=>show(o[1])); r.dataset.k=o[1]; r.title='Show just these'; r.setAttribute('aria-pressed','false'); r.appendChild(h('b',null,String(n))); r.appendChild(h('span',null,o[2])); tiles.push(r); lk.appendChild(r); });
   lk.style.setProperty('--n', String(Math.max(2, used.length))); lk.style.setProperty('--n2', String(Math.min(Math.max(2, used.length),4)));
   sm.appendChild(lk); b.appendChild(sm);
-  const row=(x, list)=>{ const k=fKey(x), o=F_OUT.find(z=>z[1]===k); const r=h('div','cs-card cs-cnr cs-fr'+(k==='__jonna'?' jon':'')); r.dataset.k=k;
-    const top=h('div','t'); if(fTime(x)) top.appendChild(h('b',null,fTime(x))); top.appendChild(h('span',null,String(x.system||x.repo||''))); top.appendChild(h('span','cs-tag '+(o?o[3]:'mute'), String(x.outcome||'Unknown')));
-    const job=extLink(x.url, String(x.workflow||'The job')+(x.repo?' ('+x.repo+')':'')); if(job.tagName==='A') job.title='Open the failed job in GitHub (new tab)'; const sm2=h('small'); sm2.appendChild(job); if(+x.times>1) sm2.append(' · failed '+x.times+' times'); top.appendChild(sm2); r.appendChild(top);
-    if(x.cause){ const p=h('p','w'); p.appendChild(h('b',null,'What went wrong: ')); p.append(String(x.cause)); r.appendChild(p); }
-    if(x.done){ const p=h('p','d'); p.appendChild(h('b',null,'What was done: ')); p.append(String(x.done)); r.appendChild(p); }
-    if(k==='__jonna' && (x.forJonna || safeUrl(x.link))){ const p=h('p','cs-fyou'); p.appendChild(h('b',null,'What you need to do: ')); if(x.forJonna) p.append(String(x.forJonna)+' '); if(safeUrl(x.link)) p.appendChild(extLink(x.link, 'Open it')); r.appendChild(p); }
+  const row=(x, list)=>{ const k=fKey(x), o=F_OUT.find(z=>z[1]===k), rm=k==='reminder'; const r=h('div','cs-card cs-cnr cs-fr'+(k==='__jonna'?' jon':'')+(rm?' rem':'')); r.dataset.k=k;
+    const top=h('div','t'); if(fTime(x)) top.appendChild(h('b',null, rm ? 'Since '+fTime(x) : fTime(x))); top.appendChild(h('span',null,String(x.system||x.repo||''))); top.appendChild(h('span','cs-tag '+(o?o[3]:'mute'), rm ? 'Reminder' : String(x.outcome||'Unknown')));
+    const job=extLink(x.url, fTxt(x.workflow||(rm?'The reminder':'The job'))+(x.repo&&!rm?' ('+x.repo+')':'')); if(job.tagName==='A') job.title=rm ? 'Open where it is recorded (new tab)' : 'Open the failed job in GitHub (new tab)'; const sm2=h('small'); sm2.appendChild(job); if(+x.times>1 && !rm) sm2.append(' · failed '+x.times+' times'); top.appendChild(sm2); r.appendChild(top);
+    if(x.cause){ const p=h('p','w'); p.appendChild(h('b',null, rm ? 'Reminder: ' : 'What went wrong: ')); p.append(fTxt(x.cause)); r.appendChild(p); }
+    if(x.done){ const p=h('p','d'); p.appendChild(h('b',null,'What was done: ')); p.append(fTxt(x.done)); r.appendChild(p); }
+    if((k==='__jonna' || rm) && (x.forJonna || safeUrl(x.link))){ const p=h('p','cs-fyou'); p.appendChild(h('b',null,'What you need to do: ')); if(x.forJonna) p.append(fTxt(x.forJonna)+' '); if(safeUrl(x.link)) p.appendChild(extLink(x.link, 'Open it')); r.appendChild(p); }
     list.appendChild(r); };
   if(jon.length){ const sec=h('div','cs-cng'); sec.appendChild(h('h3',null,'Needs You')); jon.forEach(x=>row(x, sec)); b.appendChild(sec); }
   /* everything else: one line each (when, system, outcome, job), opening for what went wrong and what was done; grouped by
      day and shown 15 at a time (Dec 5, 2026) */
   const line=(x, box)=>{ const k=fKey(x), o=F_OUT.find(z=>z[1]===k); const g=dayGroup(fWhen(x)); if(box._g!==g){ box._g=g; box.appendChild(h('h4','cs-fday',g)); }
     const r=h('div','cs-frow'); r.dataset.k=k; const sm=btn('sm', null, ()=>{ const on=r.classList.toggle('open'); sm.setAttribute('aria-expanded', String(on)); }); sm.setAttribute('aria-expanded','false'); const tm=fTime(x); sm.appendChild(h('span','tm', tm ? tm.replace(/^[A-Z][a-z]{2} \d{1,2}, \d{4}, /,'') : '')); sm.appendChild(h('span','sy',String(x.system||x.repo||'')));
-    sm.appendChild(h('span','cs-tag '+(o?o[3]:'mute'), String(x.outcome||'Unknown'))); sm.appendChild(h('span','jb', String(x.workflow||'')+(+x.times>1?' · failed '+x.times+' times':''))); r.appendChild(sm);
-    const bd=h('div','bd'); if(tm) bd.appendChild(h('p','when',tm)); if(x.cause){ const p=h('p'); p.appendChild(h('b',null,'What went wrong: ')); p.append(String(x.cause)); bd.appendChild(p); }
-    if(x.done){ const p=h('p'); p.appendChild(h('b',null,'What was done: ')); p.append(String(x.done)); bd.appendChild(p); }
+    const rm=k==='reminder'; sm.appendChild(h('span','cs-tag '+(o?o[3]:'mute'), rm ? 'Reminder' : String(x.outcome||'Unknown'))); sm.appendChild(h('span','jb', fTxt(x.workflow||'')+(+x.times>1 && !rm?' · failed '+x.times+' times':''))); r.appendChild(sm);
+    const bd=h('div','bd'); if(tm) bd.appendChild(h('p','when', rm ? 'Since '+tm : tm)); if(x.cause){ const p=h('p'); p.appendChild(h('b',null, rm ? 'Reminder: ' : 'What went wrong: ')); p.append(fTxt(x.cause)); bd.appendChild(p); }
+    if(x.done){ const p=h('p'); p.appendChild(h('b',null,'What was done: ')); p.append(fTxt(x.done)); bd.appendChild(p); }
     const job=extLink(x.url, 'Open the job'+(x.repo?' ('+x.repo+')':'')); if(job.tagName==='A'){ job.title='Opens in GitHub (new tab)'; const p=h('p'); p.appendChild(job); bd.appendChild(p); } r.appendChild(bd); box.appendChild(r); };
   const restBox=h('div','cs-cng cs-flist'); b.appendChild(restBox);
   const paintRest=on=>{ restBox.textContent=''; restBox._g=null; const R=rest.filter(x=>!on || fKey(x)===on); if(!R.length){ restBox.hidden=true; return; } restBox.hidden=false;
@@ -13180,7 +13191,7 @@ const NEW=[
 <h4>Change Notices</h4>
 <p>The <b>Change Notices</b> tab shows what each system is waiting on. When one system changes something another uses (a name, an address, a route, a data shape), its Claude posts a notice for every system that has to act, in GitHub (GitMISMO/mismo-connections), where every system’s Claude can reach it, including Perry’s and Vanessa’s. Each system’s Claude checks for its own at the start of every session and on its daily check, makes the matching change in its own system, and marks it Done (or Not Needed, with the reason). Only notices marked <b>Needs Jonna</b> come to you; they’re listed first. The tab is brought up to date with each refresh.</p>
 <h4>Failures</h4>
-<p>The <b>Failures</b> tab is the log of GitHub jobs that failed. Every 30 minutes the Failure Watcher looks at failed jobs, Power Automate flows and every system’s own health check (Team HQ’s Daily Health Check included). It fixes what is routine on its own and emails Jonna only when something needs her approval, in plain words, and she can reply yes to approve. Everything else is in her Morning Summary each day. A Needs Jonna whose issue is closed shows as Resolved, so the count shows only what is still waiting. Newest first, with the ones marked <b>Needs Jonna</b> listed first and counted in the figure boxes at the top of the page (and on the tab and the Overview tile). Each job is counted once, however many rows it has, and a job with a newer Resolved row isn’t counted; every row still shows. Each row shows when it failed, the system, the job (select it to open it in GitHub in a new tab), what happened (Resolved, Needs Jonna, Passed On or Fixed Itself), what went wrong and what was done; a Needs Jonna row also says what she needs to do, with a link. Select a box above the list to see just those. The Failure Watcher keeps the log up to date on its own; it isn’t edited here. The log, the Change Notices and To Rock Solid each have their own saved file, written by the job that keeps them, so the rest of the Connected Systems record stays small; until a job has started writing its own file, its part is read from the main record instead.</p>
+<p>The <b>Failures</b> tab is the log of GitHub jobs that failed. Every 30 minutes the Failure Watcher looks at failed jobs, Power Automate flows and every system’s own health check (Team HQ’s Daily Health Check included). It fixes what is routine on its own and emails Jonna only when something needs her approval, in plain words, and she can reply yes to approve. Everything else is in her Morning Summary each day. A Needs Jonna whose issue is closed shows as Resolved, so the count shows only what is still waiting. Newest first, with the ones marked <b>Needs Jonna</b> listed first and counted in the figure boxes at the top of the page (and on the tab and the Overview tile). Each job is counted once, however many rows it has, and a job with a newer Resolved row isn’t counted; every row still shows. Each row shows when it failed, the system, the job (select it to open it in GitHub in a new tab), what happened (Resolved, Needs Jonna, Passed On or Fixed Itself), what went wrong and what was done; a Needs Jonna row also says what she needs to do, with a link. A <b>Reminder</b> (amber, “Since” when it started) is something a system’s health check reminds Jonna to do, such as invoicing Snapdocs, not a failed job: it sits in Needs You with its steps until a newer Resolved row for it is logged, and it isn’t counted with the failed jobs. Select a box above the list to see just those. The Failure Watcher keeps the log up to date on its own; it isn’t edited here. The log, the Change Notices and To Rock Solid each have their own saved file, written by the job that keeps them, so the rest of the Connected Systems record stays small; until a job has started writing its own file, its part is read from the main record instead.</p>
 <h4>To Rock Solid and the Safety Worker</h4>
 <p><b>To Rock Solid</b> lists what is still open for each system. Jonna can check an item off here. The <b>Safety Worker</b> (the Engine room box on the map) works through the list each night at 2:41 AM Mountain: it gives each system up to two of its open items as a Change Notice and ticks each one off when the system finishes it, with the date and what was done. MISMO Money’s items are done by pull request and go live only when its check passes. It never touches the website or items for Jonna, Perry or MBA IT; those stay on the list for them.</p>
 <h4>Edit Mode (Jonna, and Vanessa as Backup)</h4>
