@@ -60,6 +60,7 @@ prompt) lives only in the private `systemsmap` collection, never in this code.
 | `exporg.js` | Expenses: receipts join the person's nearby trip, the trip drop-down, folded trips and the Entered fold |
 | `expdone.js` | Expenses: Done — Send to Vanessa per trip, her Ready to Enter list, entered and reminder notes |
 | `history.js` | Change History: a History section on each item's panel and Recent Changes in System Health, read from `data/history.json` |
+| `viewer.js` | Attached files open to read in the pop-up (Dec 9, 2026): Outlook .msg (compound file, MAPI properties, compressed RTF with the HTML inside it) and .eml (MIME), each with its attachments; .docx, .xlsx and .pptx (unzipped with the browser's own `DecompressionStream`); text, CSV, RTF, HTML, video, audio. The page allows only its own scripts, so nothing outside is used. Index.html's `attView` hands every file to `window.__attViewer`, and the Files list's "Look at it" titles come from `window.__attCanView`; without the module, pictures and PDFs open and everything else downloads, as before. An email's HTML shows in a sandboxed frame with no scripts |
 | `tour.js` | The guided tour and page help |
 | `design.js` | The design layer: readable muted text, focus ring, reduced motion |
 
