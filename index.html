@@ -12320,6 +12320,8 @@ async function attDownload(att){
 }
 /* a picture or a PDF opens to look at; anything else downloads */
 async function attView(att){
+  /* the viewer module (src/viewer.js) opens emails, Word, Excel, PowerPoint, text and more (Dec 9, 2026) */
+  if(window.__attViewer) return window.__attViewer(att);
   if(!attIsImage(att) && !attIsPdf(att)) return attDownload(att);
   let url;
   try{ url = URL.createObjectURL(await attBlob(att.id)); }catch(e){ toast('That file couldn’t be opened.'); return; }
@@ -12357,7 +12359,7 @@ function attBlock(list, onChange, opts){
     if(!files.length) rows.appendChild(el('div','attnone','No files yet.'));
     files.forEach((a,i)=>{
       const r=el('div','attrow');
-      const open=el('button','attopen'); open.type='button'; open.title=attIsImage(a)||attIsPdf(a)? 'Look at it' : 'Download it';
+      const open=el('button','attopen'); open.type='button'; open.title=(window.__attCanView? window.__attCanView(a) : (attIsImage(a)||attIsPdf(a)))? 'Look at it' : 'Download it';
       open.appendChild(attIcon(a));
       const tx=el('span','attn'); tx.appendChild(el('span',null,a.name||'File'));
       tx.appendChild(el('small',null,[attSize(a.size), a.by? pname(a.by):'', a.at? fmtD(isoOf(new Date(a.at))):''].filter(Boolean).join(' · ')));
@@ -17336,7 +17338,7 @@ const HELP_SECS = [
 <li><b>Already Handled Elsewhere</b>: whether the work is already automated or partly covered somewhere else.</li>
 <li><b>Notes</b>: anything the next person would need to know, with formatting (see <i>Formatting Your Notes</i>).</li>
 <li><b>Time Set Aside for It</b>: block time on your calendar for the task. Your meetings that day show so you can pick a free stretch, and the time is added to your Outlook calendar.</li>
-<li><b>Files</b>: attach anything up to 4 MB; click a file to look at it or download it.</li>
+<li><b>Files</b>: attach anything up to 4 MB. Click a file to read it right there: pictures, PDFs, Outlook emails (.msg and .eml, with their own attachments), Word, Excel, PowerPoint, text and CSV files, video and audio. <b>Download</b> saves a copy.</li>
 </ul>
 <h4>Finishing a Task</h4>
 <p>Click its status circle and pick <b>Done</b>, or set <b>Status</b> to <b>Done</b> and click <b>Save</b>.</p>`},
