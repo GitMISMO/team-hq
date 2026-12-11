@@ -11322,8 +11322,15 @@ function syStart(){
     }).catch(()=>{ SY.priv={syncs:{},items:{}}; syRefresh(); });
   }
 }
+/* redraw Sync Ups where you were: a redraw empties the page first, so keep the scroll position (Dec 11, 2026) */
+function syDraw(r){
+  const sc=[document.scrollingElement, r.closest('.hq-in')].filter(Boolean), at=sc.map(x=>x.scrollTop);
+  vSyncs(r);
+  r.querySelectorAll('.sylists').forEach(g=>{ if(g._syLay) g._syLay(); });
+  sc.forEach((x,i)=>{ if(x.scrollTop!==at[i]) x.scrollTop=at[i]; });
+}
 function syRefresh(){
-  if(S.tab==='syncs' && !S.dragSort){ const r=$('#app-syncs'); if(r) vSyncs(r); }
+  if(S.tab==='syncs' && !S.dragSort){ const r=$('#app-syncs'); if(r) syDraw(r); }
   if(S.tab==='mine' && !S.noteHold && !S.dragSort){ const a=document.activeElement; if(!(a && a.closest && a.closest('.mynote'))){ const r=$('#app-mine'); if(r) vMine(r); } }
 }
 
@@ -12058,7 +12065,7 @@ function sySpacePanel(sid){
 /* a refresh that waited for someone to finish typing runs once they leave the field */
 (function(){ const r=document.getElementById('app-syncs'); if(!r) return;
   r.addEventListener('focusout', ()=>{ setTimeout(()=>{
-    if(S.syDirty && S.tab==='syncs' && !syBusy(r)){ S.syDirty=0; vSyncs(r); } }, 40); }); })();
+    if(S.syDirty && S.tab==='syncs' && !syBusy(r)){ S.syDirty=0; syDraw(r); } }, 40); }); })();
 setTimeout(()=>{ try{ syEnsureEmail(); }catch(e){} }, 6000);
 window.__sy = SY;
 
@@ -12265,6 +12272,7 @@ function syMasonry(g){
       k.style.gridColumn=String(c+1); k.style.gridRow=(colH[c]+1)+' / span '+span; colH[c]+=span; });
   };
   const soon=()=>{ if(!raf) raf=requestAnimationFrame(lay); };
+  g._syLay=()=>{ if(raf){ cancelAnimationFrame(raf); raf=0; } lay(); };   /* syDraw lays the columns out at once, before the screen updates */
   const ro=new ResizeObserver(soon);
   const watch=()=>{ ro.observe(g); [...g.children].forEach(k=> ro.observe(k)); };
   const mo=new MutationObserver(()=>{ watch(); soon(); });
