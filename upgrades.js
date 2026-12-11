@@ -17,7 +17,7 @@
    version from releases/ instead of this one, and index.html stops every save there, so nothing anyone
    does in the Test Copy is kept. Problems: errors anyone hits are written to the errors file, and Jonna
    sees them under Problems at the foot of the left menu. */
-var BUILD='20261209a';
+var BUILD='20261211a';
 if(window.__HQ_TRY && window.__HQ_TRY!==BUILD){
   if(!window.__hqTryLoad){ window.__hqTryLoad=BUILD;
     var ts=document.createElement('script'); ts.src='releases/upgrades-'+window.__HQ_TRY+'.js';
@@ -4753,8 +4753,10 @@ function paint(){ if(busy) return; busy=true; try{
   const set=(sel,v)=>{ const e=band.querySelector(sel); if(e && e.textContent!==String(v)) e.textContent=String(v); };
   set('.nm', best ? best.name : 'Nothing scheduled'); set('.wh', best ? (WD[best.d.getDay()]+', '+MN[best.d.getMonth()]+' '+best.d.getDate()+' · '+when(best.n)) : 'Set a day in a space’s settings');
   set('.st:nth-child(2) b', open); set('.st.od b', late); band.querySelector('.st.od').classList.toggle('hot', late>0); set('.st:nth-child(4) b', spaces.length);
-} finally { setTimeout(()=>{ busy=false; }, 0); } }
-let t=null; const mo=new MutationObserver(()=>{ if(busy) return; clearTimeout(t); t=setTimeout(paint, 120); }); mo.observe(V, {childList:true, subtree:true, characterData:true});
+} finally { busy=false; } }
+/* paint in the observer itself (it runs before the screen updates), not 120 ms later: when Sync Ups redraws, the band
+   is back before anything shows, so the page doesn't slide up and back down (Dec 11, 2026) */
+const mo=new MutationObserver(()=>{ if(busy) return; paint(); mo.takeRecords(); });   /* its own changes are dropped, so it never loops */ mo.observe(V, {childList:true, subtree:true, characterData:true});
 V.addEventListener('click', e=>{ const b=e.target.closest && e.target.closest('.syc .pchk'); if(!b) return; const c=b.closest('.syc'); c.classList.remove('sy-pop'); void c.offsetWidth; c.classList.add('sy-pop'); }, true);
 paint();
 window.__sySkin={paint, destroy(){ mo.disconnect(); css.remove(); const b=V.querySelector('.sy-band'); if(b) b.remove(); }};
