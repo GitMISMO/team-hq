@@ -6,6 +6,7 @@ Team HQ is kept safe.
 
 ## December 2026
 
+- **Dec 13** — The Life of Loan tall tile shows no Start Here chapter card at all; it fills with the page's figures (Steps With Write-Ups, Workgroups, MISMO Products) instead (CN-544).
 - **Dec 13** — The Life of Loan tall tile no longer shows a cut-off "Start Here" line or an empty gap; it shows more of the page's figures instead.
 
 - **Dec 13** — Life of Loan is now in + Add a Tile and the systems list. It is not on anyone's dashboard until they add it.

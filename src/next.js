@@ -1993,8 +1993,8 @@ function sysMeta(cfg){ const x=X(); const s=x && x.SYS.find(z=>z.k===cfg.s); if(
       /* the page's own highlight tiles under the numbers ("MISMO Matters · November · 0 of 13 approved") */
       if(d && !(Array.isArray(cfg.pick) && cfg.pick.length)){ const nH=det ? (SZ==='b'?4:wide||tall?2:1) : (SZ==='b'?2:wide||tall?1:0);
         const shownN=new Set(d.figs.map(f=>f.n).concat(d.gauges.map(g=>g.n)));
-        const HL=(d.cards||[]).filter(c=>goodCard(c) && !shownN.has(c.t) && !said(c.t) && !said(c.pill) && !said(c.head) && !c.fig && !c.tbl && c.t!=='Today' && !/^(at a glance|today|this week|start here)$/i.test(c.t) && c!==(d.cards||[])[0] && (c.meter!=null || c.pill || c.big || c.head) && (c.sub || c.text || c.big)).slice(0, nH);
-        /* CN-543: a tall tile with no highlight to show fills the room with more of the page's own figures */
+        const HL=(s.k==='life-of-loan' ? [] : d.cards||[]).filter(c=>goodCard(c) && !shownN.has(c.t) && !said(c.t) && !said(c.pill) && !said(c.head) && !c.fig && !c.tbl && c.t!=='Today' && !/^(at a glance|today|this week|start here)$/i.test(c.t) && c!==(d.cards||[])[0] && (c.meter!=null || c.pill || c.big || c.head) && (c.sub || c.text || c.big)).slice(0, nH);
+        /* CN-544: Life of Loan's Start Here chapters are story text that always clips, so it never uses a highlight card. CN-543: a tall tile with no highlight to show fills the room with more of the page's own figures */
         if(!HL.length && tall && !det && F.length>fr.length){ const row2=h('div','nx-fgr'); F.slice(fr.length, fr.length+(SZ==='b'?4:3)).forEach(f=>row2.appendChild(figEl(f, det))); if(row2.children.length) el.appendChild(row2); }
         if(HL.length){ const ls=h('div','nx-hlg'); HL.forEach(c=>{ const r=h('div','hl'); if(c.k && /^(#|rgb|hsl)/.test(c.k)) r.style.setProperty('--hk', c.k);
           const t1=h('div','t'); t1.appendChild(h('b',null,c.t)); const tag=c.big ? c.big+(c.unit?' '+c.unit:'') : (c.pill || c.head || ''); if(tag) t1.appendChild(h('em',null,tag)); r.appendChild(t1);
