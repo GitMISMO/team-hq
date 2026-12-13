@@ -231,6 +231,7 @@ const SYS=[
   ['mismo-link','MISMO Link','/mismo-link/','#2477b8','MISMO Link AI pilot: agreements, testers, help desk and feedback'],
   ['qr','QR Code Manager','/qr/','#74BFEB','Codes, scan tracking and expiry'],
   ['reference-model','Reference Model Explorer','/reference-model/','#2e6da4','Every container and data point in the MISMO Reference Model, made visual.'],
+  ['life-of-loan','Life of Loan','/life-of-loan/','#2477b8','Every stage, diagram and step of a mortgage, with its standards'],   /* CN-493, Dec 13, 2026 */
   ['mms','MISMO Manufacturing System','/mms/','#A78BFA','Work requests, reviews and the facilitator queue'],
   ['mymismo','MyMISMO','/mymismo/','#14486e','MISMO’s own app: summit agenda, speakers, sponsors, attendees']   /* CN-035, Nov 25, 2026 */
 ].map(([k,n,u,c,d])=>({k,n,u,c,d}));
@@ -281,6 +282,7 @@ const SYM={
   'mms':'<circle cx="18" cy="20" r="7"/><path d="M18 9v4M18 27v4M7 20h4M25 20h4M10.2 12.2l2.9 2.9M22.9 24.9l2.9 2.9M10.2 27.8l2.9-2.9M22.9 15.1l2.9-2.9"/><path d="M6 40h36M30 40V28l6-4v16M36 24l6-4v20"/>',
   'mymismo':'<rect x="13" y="4" width="22" height="40" rx="4"/><path d="M21 9h6M22 39h4"/><path d="M24 15l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
   'reference-model':'<rect x="17" y="5" width="14" height="9" rx="2"/><rect x="5" y="34" width="14" height="9" rx="2"/><rect x="29" y="34" width="14" height="9" rx="2"/><path d="M24 14v10M12 34v-10h24v10"/>',
+  'life-of-loan':'<path d="M6 36h10l8-12 8 12h10"/><circle cx="8" cy="36" r="3"/><circle cx="24" cy="14" r="3"/><circle cx="40" cy="36" r="3"/><path d="M24 17v7"/>',
   'qr':'<rect x="7" y="7" width="13" height="13" rx="1"/><rect x="28" y="7" width="13" height="13" rx="1"/><rect x="7" y="28" width="13" height="13" rx="1"/><path d="M28 28h5v5h-5zM36 36h5v5h-5zM36 28h5M28 38v3"/>'
 };
 const symbol=k=>'<svg class="hqx-sym" viewBox="0 0 48 48" aria-hidden="true">'+(SYM[k]||'<rect x="7" y="7" width="14" height="14" rx="3"/><rect x="27" y="7" width="14" height="14" rx="3"/><rect x="7" y="27" width="14" height="14" rx="3"/><circle cx="34" cy="34" r="7"/>')+'</svg>';
