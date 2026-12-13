@@ -6,6 +6,8 @@ Team HQ is kept safe.
 
 ## December 2026
 
+- **Dec 13** — The Life of Loan tall tile no longer shows a cut-off "Start Here" line or an empty gap; it shows more of the page's figures instead.
+
 - **Dec 13** — Life of Loan is now in + Add a Tile and the systems list. It is not on anyone's dashboard until they add it.
 - **Dec 13** — Reference Model Explorer (staff only) is now in + Add a Tile and the systems list. It is not on anyone's dashboard until they add it.
 - **Dec 11** — Sync Ups no longer jumps. Every save (yours or anyone's in the space) redraws the page, and for a moment the Next Sync Up band was missing and the lists sat in plain rows, so everything slid up about 145 pixels and back. Now the band and the list columns are drawn in the same moment and the page keeps its scroll position.
