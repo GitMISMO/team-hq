@@ -230,6 +230,7 @@ const SYS=[
   ['glossary','Business Glossary','/glossary/','#2DD4BF','MISMO’s terms and definitions'],
   ['mismo-link','MISMO Link','/mismo-link/','#2477b8','MISMO Link AI pilot: agreements, testers, help desk and feedback'],
   ['qr','QR Code Manager','/qr/','#74BFEB','Codes, scan tracking and expiry'],
+  ['reference-model','Reference Model Explorer','/reference-model/','#2e6da4','Every container and data point in the MISMO Reference Model, made visual.'],
   ['mms','MISMO Manufacturing System','/mms/','#A78BFA','Work requests, reviews and the facilitator queue'],
   ['mymismo','MyMISMO','/mymismo/','#14486e','MISMO’s own app: summit agenda, speakers, sponsors, attendees']   /* CN-035, Nov 25, 2026 */
 ].map(([k,n,u,c,d])=>({k,n,u,c,d}));
@@ -256,7 +257,7 @@ function discover(){ const a=access(); if(!a) return false; let seen={}; try{ se
     }).catch(()=>{ seen[k]={bad:1, at:Date.now()}; save(); const i=SYS.findIndex(z=>z.k===k && z.auto); if(i>=0){ SYS.splice(i,1); tell(); } }); });
   tell(); return true; }
 { let tries=0; const go=()=>{ if(discover() || ++tries>40) return; setTimeout(go, 1500); }; setTimeout(go, 1500); }
-const SHORT={'cms':'CMS','so':'Contractor HQ','iif-hq':'IIF Planning','hub-requests':'Work Requests','marketing-hq':'MISMO Media','mms':'MMS'};
+const SHORT={'cms':'CMS','so':'Contractor HQ','iif-hq':'IIF Planning','hub-requests':'Work Requests','marketing-hq':'MISMO Media','mms':'MMS','reference-model':'Reference Model'};
 const FIGSRC={ 'Meeting Trackers':'meeting-trackers', 'Certification Management System':'cms', 'Member 360':'member-360', 'Financial System':'financials', 'Service Orders':'so', 'Contractor HQ':'so', 'Sponsorship Portal':'sponsorship' };
 function access(){ try{ const x=window.ResourcesSession && window.ResourcesSession.current(); return (x && x.access) || null; }catch(e){ return null; } }
 function canOpen(k){ const a=access(); if(!a) return true; if(k==='so') return Object.keys(a).some(x=>/^so-/.test(x)); if(k==='scheduler') return true; return !!a[k]; }
@@ -279,6 +280,7 @@ const SYM={
   'mismo-link':'<path d="M20 28l8-8"/><path d="M22 14l4-4a8 8 0 0 1 12 12l-4 4M26 34l-4 4a8 8 0 0 1-12-12l4-4"/>',
   'mms':'<circle cx="18" cy="20" r="7"/><path d="M18 9v4M18 27v4M7 20h4M25 20h4M10.2 12.2l2.9 2.9M22.9 24.9l2.9 2.9M10.2 27.8l2.9-2.9M22.9 15.1l2.9-2.9"/><path d="M6 40h36M30 40V28l6-4v16M36 24l6-4v20"/>',
   'mymismo':'<rect x="13" y="4" width="22" height="40" rx="4"/><path d="M21 9h6M22 39h4"/><path d="M24 15l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',
+  'reference-model':'<rect x="17" y="5" width="14" height="9" rx="2"/><rect x="5" y="34" width="14" height="9" rx="2"/><rect x="29" y="34" width="14" height="9" rx="2"/><path d="M24 14v10M12 34v-10h24v10"/>',
   'qr':'<rect x="7" y="7" width="13" height="13" rx="1"/><rect x="28" y="7" width="13" height="13" rx="1"/><rect x="7" y="28" width="13" height="13" rx="1"/><path d="M28 28h5v5h-5zM36 36h5v5h-5zM36 28h5M28 38v3"/>'
 };
 const symbol=k=>'<svg class="hqx-sym" viewBox="0 0 48 48" aria-hidden="true">'+(SYM[k]||'<rect x="7" y="7" width="14" height="14" rx="3"/><rect x="27" y="7" width="14" height="14" rx="3"/><rect x="7" y="27" width="14" height="14" rx="3"/><circle cx="34" cy="34" r="7"/>')+'</svg>';
