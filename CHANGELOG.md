@@ -6,6 +6,7 @@ Team HQ is kept safe.
 
 ## December 2026
 
+- **Dec 13** — Connected Systems, Failures: the intro no longer says Jonna gets a Morning Summary each day (it was turned off Dec 8); everything else is in the log.
 - **Dec 13** — The Life of Loan tall tile shows no Start Here chapter card at all; it fills with the page's figures (Steps With Write-Ups, Workgroups, MISMO Products) instead (CN-544).
 - **Dec 13** — The Life of Loan tall tile no longer shows a cut-off "Start Here" line or an empty gap; it shows more of the page's figures instead.
 
